@@ -1,0 +1,753 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CSS BTP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: panneau de chantier sombre, bandeau de balisage jaune/noir en tête, briefing + éditeur à gauche, chantier à droite. Look unique volontaire (écran de contrôle de chantier). */
+:root{
+  --asphalt:#1d1f21; --panel:#26292c; --panel2:#2f3337; --line:#43484d;
+  --text:#ece8dc; --mute:#a7a396; --yellow:#FFC800; --orange:#F28C28;
+  --blue:#4A90E2; --green:#3DBA6A; --red:#E5484D; --concrete:#858585;
+  --f-display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--asphalt);color:var(--text);font:400 15px/1.5 var(--f-body);margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hazard{height:10px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 14px,#111 14px 28px)}
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--panel)}
+.top .wrap{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;font:800 26px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;background:none;border:0;padding:0}
+.brand i{display:inline-block;background:var(--yellow);color:#111;padding:3px 8px 2px;font-style:normal}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav button{background:none;border:0;border-bottom:3px solid transparent;padding:6px 10px;font:600 17px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.nav button:hover{color:var(--text)}
+.nav button[aria-current="true"]{color:var(--yellow);border-color:var(--yellow)}
+.stats{margin-left:auto;display:flex;gap:18px;align-items:center;font-family:var(--f-mono);font-size:13px}
+.stats b{font:700 20px var(--f-display);color:var(--yellow);letter-spacing:.03em;margin-left:4px}
+.stats .bud b{color:var(--green)}
+.mute{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:4px 10px;font-size:13px}
+main{padding-block:24px 56px}
+h1,h2,h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.03em;margin:0;text-wrap:balance}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.btn{background:var(--yellow);color:#111;border:0;border-radius:3px;padding:10px 18px;font:800 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:700}
+.btn.ghost:hover{border-color:var(--yellow)}
+.btn.sm{padding:6px 12px;font-size:15px}
+/* accueil */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end;padding-block:12px 28px}
+.hero h1{font-size:clamp(72px,14vw,168px);line-height:.82;font-weight:800;letter-spacing:.01em}
+.hero h1 span{color:var(--yellow)}
+.hero p{max-width:52ch;color:var(--mute);font-size:17px;margin:18px 0 0}
+.code-sample{background:#121315;border:1px solid var(--line);border-left:6px solid var(--yellow);padding:16px 18px;font:400 15px/1.6 var(--f-mono);color:#d8d3c4;white-space:pre;overflow-x:auto;min-width:0}
+.code-sample em{color:var(--orange);font-style:normal}.code-sample b{color:var(--blue);font-weight:400}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:8px}
+.mode{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--yellow);padding:16px 18px;min-width:0}
+.mode:hover{background:var(--panel2)}
+.mode h3{font-size:28px}
+.mode small{color:var(--mute);font-size:14px}
+.mode .tag{font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}
+.overall{margin-top:26px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.bar{flex:1 1 240px;height:12px;background:var(--panel);border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--yellow) 0 8px,#d9a900 8px 16px)}
+/* plan */
+.chap{margin-top:28px}
+.chap-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:8px}
+.chap-head h2{font-size:30px}
+.chap-head .prop{color:var(--mute);font:400 13px var(--f-mono)}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:14px}
+.lv{background:var(--panel);border:1px solid var(--line);padding:10px;text-align:left;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lv b{font:800 26px/1 var(--f-display);color:var(--yellow)}
+.lv span{font-size:13px;color:var(--text);line-height:1.25}
+.lv .st{font:500 14px var(--f-mono);color:var(--yellow);letter-spacing:.08em}
+.lv:hover:not(:disabled){border-color:var(--yellow)}
+.lv.done{border-color:#2d6b45;background:#20302a}
+.lv.done b{color:var(--green)}
+.lv:disabled{opacity:.4;cursor:not-allowed}
+/* jeu */
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);min-width:0}
+.card>header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel2);font:600 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.card>header .sp{margin-left:auto}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.brief{padding:16px 18px}
+.brief h2{font-size:34px;line-height:1;margin-block:4px 10px}
+.who{display:flex;gap:10px;align-items:flex-start}
+.badge{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 18px var(--f-display);color:#111;background:var(--yellow)}
+.badge.ing{background:var(--blue)}.badge.arc{background:var(--orange)}.badge.cmp{background:var(--green)}
+.who p{margin:0;background:var(--asphalt);border:1px solid var(--line);padding:10px 12px;border-radius:2px 10px 10px 10px;max-width:60ch}
+.who small{display:block;font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.goals{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px;font-size:14px}
+.goals li{display:flex;gap:8px;align-items:flex-start}
+.goals li::before{content:"";flex:none;width:12px;height:12px;margin-top:5px;border:2px solid var(--mute)}
+.goals li.ok::before{background:var(--green);border-color:var(--green)}
+.goals li.ko::before{background:var(--red);border-color:var(--red)}
+.goals li.ok{color:#bfe9cc}.goals li.ko{color:#f3b9bb}
+.editor{display:block;width:100%;min-height:190px;resize:vertical;background:#121315;color:#e8e3d2;border:0;padding:14px;font:400 15px/1.55 var(--f-mono);tab-size:2;white-space:pre;overflow:auto}
+.editor:focus{outline:none;box-shadow:inset 0 0 0 2px var(--yellow)}
+.selrow{display:flex;align-items:center;gap:8px;background:#121315;padding:18px 14px;font:400 16px var(--f-mono);flex-wrap:wrap}
+.selrow input{flex:1 1 180px;min-width:0;background:#1d2024;border:1px solid var(--line);color:var(--yellow);padding:8px 10px;font:500 16px var(--f-mono)}
+.selrow input:focus{outline:none;border-color:var(--yellow)}
+.selrow span{color:var(--mute)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
+.hintbox{margin:0;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:10px}
+.hintbox pre{margin:6px 0 0;font:400 13px/1.5 var(--f-mono);color:var(--yellow);white-space:pre-wrap}
+details.learn summary{cursor:pointer;list-style:none;padding:8px 14px;font:600 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase;background:var(--panel2);display:flex;gap:10px;align-items:center}
+details.learn summary::-webkit-details-marker{display:none}
+details.learn .in{padding:12px 14px;font-size:14px;display:grid;gap:8px}
+details.learn code,.dict code{font:500 13px var(--f-mono);color:var(--yellow);background:#121315;padding:1px 5px}
+.stagebox{position:relative}
+.stage{display:block;height:340px;overflow:auto;background:#c9c5b8}
+.has-model .stage{height:290px}
+.tabs{display:grid;grid-auto-flow:column;justify-content:start;gap:2px;padding:8px 14px 0;border-top:1px solid var(--line)}
+.tab{background:var(--asphalt);border:1px solid var(--line);border-bottom:0;padding:6px 16px;font:700 16px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tab[aria-selected="true"]{background:#121315;color:var(--yellow);border-color:var(--yellow)}
+.snips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;padding:10px 14px;border-top:1px solid var(--line)}
+.snips .tog{text-align:center}
+.snips .eyebrow{grid-column:1/-1}
+.note{font-size:13px;color:var(--mute);padding:6px 14px 10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);align-items:center}
+.tog{background:var(--asphalt);border:1px solid var(--line);padding:4px 10px;font:600 14px var(--f-display);letter-spacing:.06em;text-transform:uppercase;border-radius:3px}
+.tog[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.dbg{padding:10px 14px;border-top:1px solid var(--line);font:400 12.5px/1.6 var(--f-mono);color:#cfd6df;background:#15181b}
+.verdict{padding:14px 18px;border-top:4px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.verdict h3{font-size:32px;line-height:1}
+.verdict.ok{border-color:var(--green);background:#1f3328}.verdict.ok h3{color:var(--green)}
+.verdict.part{border-color:var(--orange);background:#3a2c1c}.verdict.part h3{color:var(--orange)}
+.verdict.ko{border-color:var(--red);background:#3a2124}.verdict.ko h3{color:var(--red)}
+.verdict p{margin:0;color:var(--text);font-size:14px;flex:1 1 220px}
+.stars{font:800 28px var(--f-display);color:var(--yellow);letter-spacing:.1em}
+.timer{font:800 30px var(--f-display);color:var(--yellow);letter-spacing:.05em}
+.timer.low{color:var(--red)}
+/* dictionnaire */
+.dict{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
+.dict article{background:var(--panel);border:1px solid var(--line);padding:12px 14px;min-width:0}
+.dict article.lock{opacity:.4}
+.dict h3{font-size:22px;margin-bottom:4px}
+.dict p{margin:0 0 6px;font-size:14px;color:var(--text)}
+.dict .ex{font:400 12.5px var(--f-mono);color:var(--mute)}
+.free{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+@media (max-width:900px){.game,.free,.hero{grid-template-columns:minmax(0,1fr)}.stats{margin-left:0}#stage,.stage{height:300px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="hazard"></div>
+<header class="top"><div class="wrap">
+  <button class="brand" id="home" aria-label="Accueil"><i>CSS</i>BTP</button>
+  <nav class="nav" id="nav"></nav>
+  <div class="stats"><span>XP<b id="xp">0</b></span><span class="bud">BUDGET<b id="bud">0 €</b></span><button class="mute" id="mute" aria-pressed="false">Son : oui</button></div>
+</div></header>
+<main class="wrap" id="view"></main>
+<script>
+"use strict";
+/* ---------- Habillage du chantier (isolé dans un shadow root) ---------- */
+const COMMON = `
+:host{display:block}
+.site{position:relative;min-height:100%;padding:14px;font-family:system-ui,sans-serif;color:#222;
+  background:#c9c5b8 linear-gradient(#0000000d 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#0000000d 1px,transparent 1px) 0 0/28px 28px}
+.item{width:56px;height:56px;font-size:34px;line-height:1;display:grid;place-items:center;background:#fff9;border:2px solid #0003;border-radius:6px;position:relative;box-sizing:border-box}
+.item small{position:absolute;right:3px;bottom:1px;font:700 11px system-ui;color:#333}
+.stock,.equipe,.renfort{padding:6px;border:2px dashed #0004;border-radius:6px;display:grid;grid-auto-flow:column;justify-content:start;gap:6px;margin:4px}
+.z{display:grid;place-items:center;font:800 12px system-ui;letter-spacing:.08em;color:#fff;text-transform:uppercase;border-radius:4px;min-height:40px;padding:6px}
+.z-stock{background:#6a7f8f}.z-admin{background:#4A90E2}.z-circ{background:#555}.z-const{background:#d98c1f}
+.zone,.terrain,.parcelle,.rue,.parking,.chantier{background:#9b9684;border:3px dashed #4d4a3f;border-radius:8px;padding:8px}
+.hit{outline:3px dashed #FFC800;outline-offset:2px;background:#ffc80055!important}
+.bad{outline:3px solid #E5484D;outline-offset:2px}
+.good{outline:3px solid #3DBA6A;outline-offset:2px}
+.inspect{outline:2px solid #4A90E2!important;outline-offset:1px}
+`;
+const H = {
+  near:(a,b,t=3)=>Math.abs(a-b)<=t,
+  box(el){const r=el.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height,cx:r.left+r.width/2,cy:r.top+r.height/2}},
+  inner(el){const r=el.getBoundingClientRect(),s=getComputedStyle(el),p=k=>parseFloat(s[k])||0;
+    const l=r.left+p('borderLeftWidth')+p('paddingLeft'),t=r.top+p('borderTopWidth')+p('paddingTop');
+    const rr=r.right-p('borderRightWidth')-p('paddingRight'),b=r.bottom-p('borderBottomWidth')-p('paddingBottom');
+    return {l,t,r:rr,b,w:rr-l,h:b-t,cx:(l+rr)/2,cy:(t+b)/2}},
+  padBox(el){const r=el.getBoundingClientRect(),s=getComputedStyle(el),p=k=>parseFloat(s[k])||0;
+    const l=r.left+p('borderLeftWidth'),t=r.top+p('borderTopWidth'),rr=r.right-p('borderRightWidth'),b=r.bottom-p('borderBottomWidth');
+    return {l,t,r:rr,b,w:rr-l,h:b-t}},
+  rgb(s){const m=(s||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;const v=m[1].split(/[ ,\/]+/).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}},
+  dur(s){return Math.max(...String(s).split(',').map(x=>x.trim().endsWith('ms')?parseFloat(x)/1000:parseFloat(x)||0))},
+  uniq(arr,t=3){const o=[];arr.slice().sort((a,b)=>a-b).forEach(v=>{if(!o.length||Math.abs(v-o[o.length-1])>t)o.push(v)});return o},
+};
+const ok=(cond,label)=>({ok:!!cond,label});
+
+/* ---------- Scènes ---------- */
+const it=(cls,e,x='')=>`<div class="item ${cls}"${x}>${e}</div>`;
+const SEL_HTML=`${it('camion','🚚')}${it('camion','🚛',' id="livraison"')}${it('grue','🏗️',' id="grue"')}${it('pelle','🚜')}
+<div class="stock">${it('palette','📦')}${it('palette','📦')}${it('palette','📦')}</div>
+<div class="equipe">${it('ouvrier','👷')}${it('ouvrier','👷')}<div class="renfort">${it('ouvrier','👷')}</div></div>
+${it('palette','📦')}`;
+const SEL_BASE=`.site{display:grid;grid-template-columns:repeat(4,max-content);gap:10px;align-items:start;justify-content:start}.stock,.equipe{grid-column:span 2}`;
+const SEC_HTML=`${it('casque securite','⛑️')}${it('camion','🚚')}${it('gilet securite','🦺')}${it('ouvrier','👷')}${it('barriere securite','🚧')}${it('grue','🏗️')}`;
+const camions=(n)=>Array.from({length:n},(_,i)=>it('camion',['🚚','🚛','🚐','🚜'][i%4])).join('');
+const ouvr=(n)=>Array.from({length:n},(_,i)=>it('',`👷<small>${i+1}</small>`,` data-n="${i+1}"`)).join('');
+const FLEX_ZONE_H=150;
+
+/* ---------- Niveaux ---------- */
+const FINAL=9;
+const CHAPTERS=[
+ {n:1,name:'Préparation du terrain',prop:'Sélecteurs CSS',who:'chef',intro:'Avant de bouger quoi que ce soit, il faut savoir désigner les bons éléments. Un sélecteur, c’est un coup de sifflet adressé à une équipe précise.'},
+ {n:2,name:'Installation du chantier',prop:'CSS Grid : ranger les engins',who:'chef',intro:'Les engins arrivent et il faut les ranger. Grid sert de plan de circulation : on décide où chacun se range, dans quel sens et avec quels espaces.'},
+ {n:3,name:'Aménagement du terrain',prop:'CSS Grid : plan du terrain',who:'arc',intro:'Je vais tracer le plan du terrain. Grid découpe une parcelle en zones, comme un plan masse.'},
+ {n:4,name:'Implantation des équipements',prop:'Position',who:'chef',intro:'Grues, panneaux, clôtures : ici, tout se pose au centimètre près.'},
+ {n:5,name:'Construction des bâtiments',prop:'Dimensions & box model',who:'arc',intro:'On monte les murs. Largeur, hauteur, marges et épaisseur des parois : tout compte dans les plans.'},
+ {n:6,name:'Finitions',prop:'Couleurs & fonds',who:'arc',intro:'Le gros œuvre est terminé. Place aux façades, aux menuiseries et aux peintures.'},
+ {n:7,name:'Signalétique',prop:'Mise en page de panneaux',who:'ing',intro:'Un chantier se doit d’être bien affiché. Le texte des panneaux est déjà posé : à vous d’ajouter le CSS pour qu’ils ressemblent au modèle. Astuce : le mode débogage affiche les valeurs exactes du modèle quand on clique dessus.'},
+ {n:8,name:'Mise en service',prop:'Transitions & animations',who:'ing',intro:'Dernière étape avant la livraison : mettre le chantier en mouvement.'},
+ {n:9,name:'Grand chantier final',prop:'Toutes les propriétés',who:'chef',intro:'Un ensemble complet à livrer. Vous avez tous les outils, à vous de jouer.'},
+];
+const WHO={chef:['Marcel','Chef de chantier','C','chef'],ing:['Inès','Ingénieure','I','ing'],arc:['Maître Roche','Architecte','A','arc'],cmp:['Pioche','Compagnon','P','cmp']};
+const LEVELS=[];
+const L=(o)=>{o.id='n'+(LEVELS.length+1);LEVELS.push(o)};
+
+function selCheck(level,code,ctx){
+  let user;
+  try{user=ctx.qa(code.trim()||'#aucun-element')}catch(e){return {err:'Sélecteur invalide.',items:[ok(false,'Le sélecteur est valide')]}}
+  const want=ctx.qa(level.target);
+  const miss=want.filter(e=>!user.includes(e)),extra=user.filter(e=>!want.includes(e));
+  return {user,want,miss,extra,items:[
+    ok(miss.length===0,`Tous les éléments demandés sont sélectionnés (${want.length-miss.length}/${want.length})`),
+    ok(extra.length===0,extra.length?`${extra.length} élément(s) en trop sont sélectionnés`:'Aucun élément en trop')]};
+}
+const S=(title,brief,target,sol,hint,learn,html=SEL_HTML,base=SEL_BASE)=>L({ch:1,mode:'sel',title,brief,html,base,target,sol,hint,learn,start:''});
+
+/* scènes dédiées */
+const CONVOI=`<div class="convoi">${it('ouvrier','👷')}${it('barriere','🚧')}${it('camion','🚚')}${it('camion','🚛')}${it('pelle','🚜')}${it('barriere','🚧')}${it('camion','🚚')}${it('grue','🏗️')}</div>`;
+const CONVOI_BASE=`.convoi{display:grid;grid-auto-flow:column;justify-content:start;gap:8px}`;
+const ETAT=`<div class="convoi">${it('camion','🚚',' data-etat="marche"')}${it('pelle','🚜',' data-etat="panne"')}${it('grue','🏗️',' data-etat="marche"')}${it('camion','🚛',' data-etat="panne"')}${it('ouvrier','👷')}${it('palette','📦',' data-etat="stock"')}</div>`;
+const TXT=`<h2>Chantier Rousseau</h2><p>Maître d’ouvrage : Société Rousseau</p><p>Architecte : Atelier Roche</p><ul><li>Gros œuvre</li><li>Charpente</li><li>Finitions</li></ul><p class="mention">Permis n° 042</p>`;
+const TXT_BASE=`.site{display:block}.site h2{margin:0 0 6px}.site p{margin:0 0 6px}`;
+
+S('Tout le chantier','Le chef veut une vue d’ensemble : désignez absolument tous les éléments du chantier d’un seul coup.','*','*','Un seul caractère suffit : l’astérisque.',
+  ['*','Le sélecteur universel désigne tous les éléments.','* { margin: 0; }']);
+S('Les camions','Sélectionnez uniquement les camions présents sur le chantier (2 camions, pas la pelleteuse).','.camion','.camion','Les classes se désignent avec un point devant leur nom.',
+  ['.classe','Un point suivi du nom d’une classe désigne tous les éléments qui la portent.','.camion { color: orange; }']);
+S('La grue','Il n’y a qu’une grue sur le chantier : elle porte un identifiant. Sélectionnez-la.','#grue','#grue','Les identifiants se désignent avec un dièse (#).',
+  ['#id','Un dièse suivi d’un identifiant désigne l’unique élément qui le porte.','#grue { position: absolute; }']);
+S('Les paragraphes du panneau','Le panneau d’affichage contient un titre, des paragraphes et une liste. Sélectionnez uniquement les paragraphes, sans passer par une classe.','p','p','Un sélecteur de type est simplement le nom de la balise, sans point ni dièse.',
+  ['balise','Un sélecteur de type désigne toutes les balises portant ce nom : p, h2, li…','p { margin: 0; }'],TXT,TXT_BASE);
+S('Les palettes du stock','Sélectionnez uniquement les palettes rangées dans la zone de stockage. La palette posée seule sur le terrain ne vous concerne pas.','.stock .palette','.stock .palette','Écrivez le conteneur, un espace, puis l’élément cherché : c’est un sélecteur descendant.',
+  ['A B','Le sélecteur descendant désigne les B qui se trouvent à l’intérieur d’un A, à n’importe quel niveau.','.stock .palette { gap: 4px; }']);
+S('L’équipe principale','Sélectionnez les ouvriers directement rattachés à l’équipe, sans le renfort qui se trouve dans un sous-groupe.','.equipe > .ouvrier','.equipe > .ouvrier','Le signe > désigne uniquement les enfants directs.',
+  ['A > B','Le sélecteur enfant désigne les B qui sont des enfants directs de A.','.equipe > .ouvrier { color: blue; }']);
+S('Engins de levage et de transport','Désignez à la fois les camions et la grue, mais ni la pelleteuse ni les ouvriers.','.camion, .grue','.camion, .grue','Séparez deux sélecteurs par une virgule pour les cumuler.',
+  ['A, B','La virgule regroupe plusieurs sélecteurs dans une même règle.','.camion, .grue { color: orange; }']);
+S('Équipements de sécurité','Sélectionnez tous les équipements de sécurité (casque, gilet, barrière). Ils ont des classes différentes mais une classe commune.','.securite','.securite','Cherchez la classe que les trois éléments partagent.',
+  ['classe commune','Une classe partagée par plusieurs éléments permet de les cibler ensemble, quel que soit leur type.','.securite { outline: 2px solid; }'],SEC_HTML);
+S('La dernière palette du stock','Sélectionnez uniquement la dernière palette de la zone de stockage. Attention : la palette isolée du terrain est aussi la dernière de son parent.','.stock > .palette:last-child','.stock .palette:last-child','Combinez le conteneur avec la pseudo-classe :last-child.',
+  [':last-child','Cette pseudo-classe désigne un élément seulement s’il est le dernier enfant de son parent.','.palette:last-child { color: red; }']);
+S('Premier de la file','Un convoi se range de gauche à droite. Sélectionnez uniquement le premier élément du convoi.','.convoi > :first-child','.convoi > :first-child','Désignez d’abord le convoi, puis ajoutez la pseudo-classe :first-child.',
+  [':first-child','Désigne un élément seulement s’il est le premier enfant de son parent.','.convoi > :first-child { color: red; }'],CONVOI,CONVOI_BASE);
+S('Un sur deux','Sélectionnez les éléments de rang impair du convoi : le 1er, le 3e, le 5e et le 7e.','.convoi > :nth-child(odd)','.convoi > :nth-child(odd)','Essayez :nth-child(odd), après avoir désigné les enfants du convoi.',
+  [':nth-child(odd)','Les mots odd (impair) et even (pair) permettent de cibler un élément sur deux. La formule 2n+1 donne le même résultat.','li:nth-child(odd) { background: #eee; }'],CONVOI,CONVOI_BASE);
+S('Le troisième du convoi','Sélectionnez uniquement le troisième élément du convoi.','.convoi > :nth-child(3)','.convoi > :nth-child(3)','Un nombre entre les parenthèses désigne un rang précis, en commençant à 1.',
+  [':nth-child(n)','Désigne l’enfant placé au rang n dans son parent. Le premier rang est 1.','.convoi > :nth-child(3) { color: red; }'],CONVOI,CONVOI_BASE);
+S('Un sur trois','Sélectionnez le 3e, le 6e, le 9e… élément du convoi, sans écrire chaque rang.','.convoi > :nth-child(3n)','.convoi > :nth-child(3n)','La formule an+b : avec 3n, n vaut 0, 1, 2… et donne les rangs 3, 6, 9.',
+  [':nth-child(3n)','La formule an+b retient un élément sur a. 3n donne les rangs 3, 6, 9… et 3n+1 donne 1, 4, 7…','.convoi > :nth-child(3n) { color: red; }'],CONVOI,CONVOI_BASE);
+S('Juste derrière une barrière','Sélectionnez uniquement les camions placés immédiatement derrière une barrière.','.barriere + .camion','.barriere + .camion','Le signe + désigne l’élément qui suit immédiatement un autre, au même niveau.',
+  ['A + B','Le sélecteur de frère adjacent désigne le B placé juste après A, au même niveau.','.barriere + .camion { color: red; }'],CONVOI,CONVOI_BASE);
+S('Tout ce qui suit une barrière','Sélectionnez tous les camions situés plus loin dans le convoi qu’une barrière, même s’il y a d’autres engins entre les deux.','.barriere ~ .camion','.barriere ~ .camion','Le signe ~ désigne tous les frères qui suivent, pas seulement le premier.',
+  ['A ~ B','Le sélecteur de frères généraux désigne tous les B situés après A, au même niveau, adjacents ou non.','.barriere ~ .camion { color: red; }'],CONVOI,CONVOI_BASE);
+S('Tout sauf les camions','Sélectionnez tous les éléments du convoi qui ne sont pas des camions.','.convoi > :not(.camion)','.convoi > :not(.camion)','La pseudo-classe :not() prend entre parenthèses ce qu’il faut exclure.',
+  [':not()','Désigne les éléments qui ne correspondent pas au sélecteur placé entre les parenthèses.','.convoi > :not(.camion) { opacity: .5; }'],CONVOI,CONVOI_BASE);
+S('L’avant-dernier','Sélectionnez uniquement l’avant-dernier élément du convoi.','.convoi > :nth-last-child(2)','.convoi > :nth-last-child(2)','Cherchez la variante de :nth-child qui compte à partir de la fin.',
+  [':nth-last-child(n)','Comme :nth-child, mais le rang se compte depuis le dernier élément.','.convoi > :nth-last-child(2) { color: red; }'],CONVOI,CONVOI_BASE);
+S('Les engins en panne','Chaque engin porte un attribut data-etat. Sélectionnez ceux dont l’état est « panne ».','[data-etat="panne"]','[data-etat="panne"]','Un attribut se désigne entre crochets : [nom="valeur"].',
+  ['[attribut="valeur"]','Désigne les éléments dont l’attribut a exactement cette valeur.','[data-etat="panne"] { outline: 2px solid red; }'],ETAT,CONVOI_BASE);
+S('Les engins suivis','Sélectionnez tous les éléments qui possèdent un attribut data-etat, quelle que soit sa valeur.','[data-etat]','[data-etat]','Les crochets sans valeur testent seulement la présence de l’attribut.',
+  ['[attribut]','Désigne tous les éléments qui possèdent cet attribut, quelle que soit sa valeur.','[data-etat] { cursor: help; }'],ETAT,CONVOI_BASE);
+L({ch:1,title:'Une pastille devant les camions',brief:'Sans toucher au HTML, ajoutez une pastille devant chaque camion grâce à un pseudo-élément : un caractère de votre choix, affiché avant le contenu. Les barrières n’en reçoivent pas.',
+  html:`<div class="convoi">${it('camion','🚚')}${it('camion','🚛')}${it('barriere','🚧')}</div>`,base:CONVOI_BASE,start:`.camion::before {\n  \n}`,sol:`.camion::before{content:"●";color:#F28C28}`,hint:'Un pseudo-élément n’apparaît que si sa propriété content est définie.',hintCode:'content: "●";',
+  learn:['::before, ::after','Crée un élément virtuel avant ou après le contenu. Il n’existe que si content est défini.','.camion::before { content: "●"; }'],
+  check(c){const cams=c.q('.camion'),bars=c.q('.barriere'),has=e=>{const v=getComputedStyle(e,'::before').content;return v&&v!=='none'&&v!=='normal'};
+    return [ok(cams.length>0&&cams.every(has),'Chaque camion reçoit un pseudo-élément ::before'),ok(bars.every(e=>!has(e)),'Les barrières n’en reçoivent pas')]}});
+
+/* ---------- Chapitre 2 : Grid, ranger les engins ---------- */
+const zoneOf=(items)=>`<div class="zone">${items}</div>`;
+const zi=(ctx)=>ctx.q('.zone .item');
+const sameRow=(a)=>H.uniq(a.map(e=>H.box(e).t),3).length===1;
+const gapsEq=(bs)=>{const g=[];for(let i=1;i<bs.length;i++)g.push(bs[i].l-bs[i-1].r);return g.every(x=>H.near(x,g[0],2))};
+const GR=`display:grid;grid-auto-flow:column;`;
+L({ch:2,title:'Aligner les camions',brief:'Les trois camions sont empilés les uns sous les autres dans la zone de livraison. Alignez-les sur une même ligne, côte à côte.',
+  html:zoneOf(camions(3)),base:`.zone{height:230px}`,start:`.zone {\n  \n}`,sol:`.zone{display:grid;grid-auto-flow:column}`,hint:'Transformez la zone en grille, puis demandez à la grille de remplir les éléments en colonnes plutôt qu’en rangées.',hintCode:'display: grid;\ngrid-auto-flow: column;',
+  learn:['display: grid, grid-auto-flow','display: grid transforme un élément en grille. grid-auto-flow: column place les enfants les uns à côté des autres, row les empile.','.zone { display: grid; grid-auto-flow: column; }'],
+  check(c){const a=zi(c).map(H.box);return [ok(sameRow(zi(c)),'Les camions sont sur la même ligne'),ok(a.length>1&&a[1].l>a[0].l+10,'Ils sont côte à côte, pas empilés')]}});
+L({ch:2,title:'Répartir les camions',brief:'Le premier camion doit toucher le bord gauche de la zone, le dernier le bord droit, avec des espaces identiques entre les trois.',
+  html:zoneOf(camions(3)),base:`.zone{${GR}height:150px}`,start:`.zone {\n  \n}`,sol:`.zone{justify-content:space-between}`,hint:'justify-content répartit les colonnes de la grille dans la largeur de la zone.',hintCode:'justify-content: space-between;',
+  learn:['justify-content','Répartit les colonnes de la grille dans le conteneur : start, center, end, space-between, space-around, space-evenly.','.zone { justify-content: space-between; }'],
+  check(c){const z=H.inner(c.q('.zone')[0]),a=zi(c).map(H.box);return [ok(H.near(a[0].l,z.l,2),'Premier camion contre la gauche'),ok(H.near(a[a.length-1].r,z.r,2),'Dernier camion contre la droite'),ok(a.length>2&&gapsEq(a),'Espaces réguliers entre les camions')]}});
+L({ch:2,title:'Centrer les palettes',brief:'Les trois palettes sont étalées en haut de la zone. Regroupez-les au centre, horizontalement et verticalement.',
+  html:zoneOf(it('palette','📦')+it('palette','📦')+it('palette','📦')),base:`.zone{${GR}height:150px}`,start:`.zone {\n  \n}`,sol:`.zone{place-content:center}`,hint:'place-content règle en une fois la position de la grille sur les deux axes.',hintCode:'place-content: center;',
+  learn:['place-content','Raccourci de align-content et justify-content : place la grille entière dans son conteneur, sur les deux axes.','.zone { place-content: center; }'],
+  check(c){const z=H.inner(c.q('.zone')[0]),a=zi(c).map(H.box),l=Math.min(...a.map(x=>x.l)),r=Math.max(...a.map(x=>x.r)),t=Math.min(...a.map(x=>x.t)),b=Math.max(...a.map(x=>x.b));
+    return [ok(H.near((l+r)/2,z.cx,3),'Groupe centré horizontalement'),ok(H.near((t+b)/2,z.cy,3),'Groupe centré verticalement'),ok(a.length>2&&H.near(a[1].l-a[0].r,0,2),'Palettes regroupées, sans écart')]}});
+L({ch:2,title:'Une file d’ouvriers',brief:'Les ouvriers sont rangés côte à côte. Mettez-les en file verticale, l’un sous l’autre.',
+  html:zoneOf(ouvr(3)),base:`.zone{${GR}height:230px}`,start:`.zone {\n  \n}`,sol:`.zone{grid-auto-flow:row}`,hint:'Il suffit de changer le sens de remplissage de la grille.',hintCode:'grid-auto-flow: row;',
+  learn:['grid-auto-flow: row','Remplit la grille rangée par rangée : les éléments s’empilent. Avec column, ils se placent côte à côte.','.zone { grid-auto-flow: row; }'],
+  check(c){const a=zi(c).map(H.box);return [ok(H.uniq(a.map(x=>x.l),3).length===1,'Les ouvriers sont alignés verticalement'),ok(a.length>1&&a[1].t>a[0].t+10,'Ils sont l’un sous l’autre')]}});
+L({ch:2,title:'Inverser l’équipe',brief:'L’ouvrier n°1 doit se retrouver tout à droite et l’ouvrier n°3 tout à gauche, sans toucher au HTML.',
+  html:zoneOf(ouvr(3)),base:`.zone{${GR}height:150px}`,start:`.zone {\n  \n}`,sol:`.zone [data-n="1"]{order:3}.zone [data-n="2"]{order:2}.zone [data-n="3"]{order:1}`,hint:'Chaque élément d’une grille possède un ordre. Attribuez-en un à chaque ouvrier avec un sélecteur d’attribut (ou essayez direction: rtl sur la zone).',hintCode:'.zone [data-n="1"] { order: 3; }',
+  learn:['order','Modifie l’ordre d’affichage sans toucher au HTML : les éléments sont triés par valeur croissante (0 par défaut).','.zone [data-n="1"] { order: 3; }'],
+  check(c){const a=zi(c).sort((x,y)=>x.dataset.n-y.dataset.n).map(H.box);return [ok(a[0].l>a[1].l&&a[1].l>a[2].l,'Les ouvriers sont rangés de 3 à 1, de gauche à droite'),ok(sameRow(zi(c)),'Ils restent sur une seule ligne')]}});
+L({ch:2,title:'Le dépôt qui déborde',brief:'Six palettes sortent de la zone de stockage (260 px de large). Faites-les passer à la ligne suivante et laissez 12 px entre elles.',
+  html:zoneOf(Array.from({length:6},()=>it('palette','📦')).join('')),base:`.zone{display:grid;grid-template-columns:repeat(6,56px);width:260px;height:150px}`,start:`.zone {\n  \n}`,sol:`.zone{grid-template-columns:repeat(auto-fill,56px);gap:12px}`,hint:'Remplacez les 6 colonnes fixes par autant de colonnes de 56 px que la zone peut en contenir, et fixez l’espace entre les cases.',hintCode:'grid-template-columns: repeat(auto-fill, 56px);\ngap: 12px;',
+  learn:['repeat(auto-fill, …), gap','auto-fill crée autant de colonnes que la place le permet. gap fixe l’espace entre les lignes et les colonnes.','.zone { grid-template-columns: repeat(auto-fill, 56px); gap: 12px; }'],
+  check(c){const z=H.inner(c.q('.zone')[0]),a=zi(c).map(H.box);const rows=H.uniq(a.map(x=>x.t),3);
+    const gapOk=a.every((x,i)=>i===0||Math.abs(x.t-a[i-1].t)>3||x.l-a[i-1].r>=11);const vgap=rows.length>1&&H.uniq(a.map(x=>x.t),3).every((t,i,arr)=>i===0||t-arr[i-1]>=56+11);
+    return [ok(rows.length>=2,'Les palettes passent sur plusieurs lignes'),ok(a.every(x=>x.r<=z.r+1),'Aucune palette ne sort de la zone'),ok(gapOk&&vgap,'12 px entre les palettes, en largeur comme en hauteur')]}});
+L({ch:2,title:'Bureaux de chantier',brief:'Le bureau du chef occupe sa place à gauche. La zone administrative doit occuper tout l’espace restant jusqu’au bord droit.',
+  html:zoneOf(it('chef','🏢')+it('admin','🏛️')),base:`.zone{${GR}justify-content:start;height:100px}.admin{width:auto}`,start:`.zone {\n  \n}`,sol:`.zone{grid-template-columns:auto 1fr}`,hint:'Donnez à la première colonne sa taille naturelle et laissez la seconde prendre tout le reste avec l’unité fr.',hintCode:'grid-template-columns: auto 1fr;',
+  learn:['fr, auto','1fr correspond à une part de l’espace libre. auto prend la taille du contenu. « auto 1fr » : une colonne ajustée et une qui s’étire.','.zone { grid-template-columns: auto 1fr; }'],
+  check(c){const z=H.inner(c.q('.zone')[0]),ad=H.box(c.q('.admin')[0]),ch=H.box(c.q('.chef')[0]);return [ok(H.near(ad.r,z.r,2),'La zone administrative atteint le bord droit'),ok(ad.w>200,'Elle occupe l’espace restant'),ok(H.near(ch.w,56,2),'Le bureau du chef garde sa taille')]}});
+L({ch:2,title:'Alignés sur la dalle',brief:'Trois engins de hauteurs différentes sont posés en haut de la zone. Alignez-les tous par le bas, sur la dalle.',
+  html:zoneOf(it('camion','🚚')+it('pelle','🚜')+it('grue','🏗️')),base:`.zone{${GR}justify-content:start;gap:10px;height:170px}.zone .item:nth-child(1){height:50px}.zone .item:nth-child(2){height:90px}.zone .item:nth-child(3){height:120px}`,start:`.zone {\n  \n}`,sol:`.zone{align-items:end}`,hint:'align-items règle la position des éléments dans leur case, sur l’axe vertical.',hintCode:'align-items: end;',
+  learn:['align-items','Place chaque élément dans sa case sur l’axe vertical : start, center, end, stretch.','.zone { align-items: end; }'],
+  check(c){const z=H.inner(c.q('.zone')[0]),a=zi(c).map(H.box);return [ok(a.every(x=>H.near(x.b,a[0].b,2)),'Les trois engins ont le même bas'),ok(H.near(a[0].b,z.b,3),'Ils reposent sur le bas de la zone')]}});
+
+/* ---------- Chapitre 3 : Grid, plan du terrain ---------- */
+const TZ=`<div class="z z-stock">Stockage</div><div class="z z-admin">Bureaux</div><div class="z z-circ">Circulation</div><div class="z z-const">Construction</div>`;
+const TERR=`.terrain{min-height:260px}`;
+L({ch:3,title:'Diviser la parcelle',brief:'Quatre zones sont empilées sur la parcelle. Disposez-les sur deux colonnes de même largeur.',
+  html:`<div class="terrain">${TZ}</div>`,base:TERR,start:`.terrain {\n  \n}`,sol:`.terrain{display:grid;grid-template-columns:1fr 1fr}`,hint:'Il faut activer la grille puis définir deux colonnes égales.',hintCode:'display: grid;\ngrid-template-columns: 1fr 1fr;',
+  learn:['grid-template-columns','Définit le nombre et la largeur des colonnes. L’unité fr répartit l’espace disponible.','.terrain { display: grid; grid-template-columns: 1fr 1fr; }'],
+  check(c){const a=c.q('.z').map(H.box);return [ok(H.uniq(a.map(x=>x.l),4).length===2,'Deux colonnes'),ok(H.uniq(a.map(x=>x.t),4).length===2,'Deux lignes'),ok(a.every(x=>H.near(x.w,a[0].w,3)),'Colonnes de même largeur')]}});
+L({ch:3,title:'Plans à l’échelle',brief:'Mêmes quatre zones, mais la deuxième colonne doit être deux fois plus large que la première, avec 12 px d’espace entre les cases.',
+  html:`<div class="terrain">${TZ}</div>`,base:`.terrain{display:grid;min-height:260px}`,start:`.terrain {\n  \n}`,sol:`.terrain{grid-template-columns:1fr 2fr;gap:12px}`,hint:'Les unités fr se comparent entre elles : 1fr 2fr donne un rapport de 1 à 2. gap définit l’espace entre cases.',hintCode:'grid-template-columns: 1fr 2fr;\ngap: 12px;',
+  learn:['gap','Espace entre les lignes et colonnes de la grille.','.terrain { gap: 12px; }'],
+  check(c){const z=c.q('.z').map(H.box);const ra=z[1].w/z[0].w;return [ok(z[1].l>z[0].l+10,'Deux colonnes côte à côte'),ok(Math.abs(ra-2)<0.12,'La 2e colonne est 2 fois plus large'),ok(z[1].l-z[0].r>=11,'12 px d’espace entre les zones')]}});
+L({ch:3,title:'Rangées inégales',brief:'La première rangée du terrain doit mesurer 50 px de haut, la seconde 100 px.',
+  html:`<div class="terrain">${TZ}</div>`,base:`.terrain{display:grid;grid-template-columns:1fr 1fr;gap:8px}`,start:`.terrain {\n  \n}`,sol:`.terrain{grid-template-rows:50px 100px}`,hint:'Comme pour les colonnes, mais pour les rangées.',hintCode:'grid-template-rows: 50px 100px;',
+  learn:['grid-template-rows','Définit la hauteur de chaque rangée, comme grid-template-columns le fait pour les colonnes.','.terrain { grid-template-rows: 50px 100px; }'],
+  check(c){const z=c.q('.z').map(H.box);return [ok(H.near(z[0].h,50,2),'Première rangée de 50 px'),ok(H.near(z[2].h,100,2),'Seconde rangée de 100 px')]}});
+L({ch:3,title:'Zone sur toute la largeur',brief:'La parcelle compte trois colonnes. La zone Construction doit s’étendre sur les trois colonnes.',
+  html:`<div class="terrain">${TZ}</div>`,base:`.terrain{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:260px}`,start:`.z-const {\n  \n}`,sol:`.z-const{grid-column:1/-1}`,hint:'grid-column indique de quelle ligne de colonne à quelle ligne de colonne l’élément s’étend. -1 désigne la dernière.',hintCode:'grid-column: 1 / -1;',
+  learn:['grid-column','Étend un élément sur plusieurs colonnes : grid-column: 1 / 3 va de la ligne 1 à la ligne 3 ; -1 est la dernière ligne.','.z-const { grid-column: 1 / -1; }'],
+  check(c){const t=H.inner(c.q('.terrain')[0]),k=H.box(c.q('.z-const')[0]);return [ok(H.near(k.w,t.w,3),'La zone Construction occupe toute la largeur'),ok(k.t>H.box(c.q('.z-stock')[0]).t,'Elle passe sous les autres zones')]}});
+L({ch:3,title:'Zone sur deux rangées',brief:'La zone Construction doit se placer dans la colonne de droite et occuper la hauteur de deux rangées, du haut du terrain jusqu’au bas de la zone Bureaux.',
+  html:`<div class="terrain">${TZ}</div>`,base:`.terrain{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:70px;gap:8px;min-height:260px}`,start:`.z-const {\n  \n}`,sol:`.z-const{grid-column:2;grid-row:1/3}`,hint:'grid-row fonctionne comme grid-column. Placez aussi la zone dans la colonne 2.',hintCode:'grid-column: 2;\ngrid-row: 1 / 3;',
+  learn:['grid-row','Étend ou place un élément sur une ou plusieurs rangées : grid-row: 1 / 3 couvre les rangées 1 et 2. span 2 est équivalent.','.z-const { grid-row: 1 / 3; }'],
+  check(c){const k=H.box(c.q('.z-const')[0]),st=H.box(c.q('.z-stock')[0]),ad=H.box(c.q('.z-admin')[0]);return [ok(k.l>st.l+10,'Construction est dans la colonne de droite'),ok(H.near(k.t,st.t,2),'Elle commence en haut du terrain'),ok(H.near(k.b,ad.b,2),'Elle descend jusqu’au bas des Bureaux')]}});
+L({ch:3,title:'Plan d’aménagement',brief:'Admin en haut sur toute la largeur. Stockage à gauche et Construction à droite, au milieu. Circulation en bas sur toute la largeur.',
+  html:`<div class="terrain">${TZ}</div>`,base:`.terrain{min-height:260px;gap:8px}.z-admin{grid-area:admin}.z-stock{grid-area:stock}.z-const{grid-area:const}.z-circ{grid-area:circ}`,start:`.terrain {\n  \n}`,
+  sol:`.terrain{display:grid;grid-template-areas:"admin admin" "stock const" "circ circ"}`,hint:'Les zones ont déjà un nom de grille. Dessinez le plan avec des chaînes de caractères, une par ligne.',hintCode:'display: grid;\ngrid-template-areas:\n  "admin admin"\n  "stock const"\n  "circ circ";',
+  learn:['grid-template-areas','Dessine la grille avec des noms de zones. Chaque élément choisit sa zone avec grid-area.','.terrain { grid-template-areas: "a a" "b c"; }'],
+  check(c){const t=H.inner(c.q('.terrain')[0]),ad=H.box(c.q('.z-admin')[0]),st=H.box(c.q('.z-stock')[0]),co=H.box(c.q('.z-const')[0]),ci=H.box(c.q('.z-circ')[0]);
+    return [ok(H.near(ad.w,t.w,3)&&ad.t<st.t-5,'Admin en haut, pleine largeur'),ok(H.near(st.t,co.t,3)&&st.l<co.l,'Stockage à gauche de Construction'),ok(H.near(ci.w,t.w,3)&&ci.t>st.b-1,'Circulation en bas, pleine largeur')]}});
+L({ch:3,title:'Le parking',brief:'Six places de stationnement doivent former un parking de trois colonnes sur deux rangées.',
+  html:`<div class="parking">${Array.from({length:6},(_,i)=>`<div class="place">P${i+1}</div>`).join('')}</div>`,base:`.parking{background:#555;gap:8px;border-color:#222}.place{height:46px;border:2px solid #fff;color:#fff;display:grid;place-items:center;font:700 14px system-ui;margin-bottom:6px}`,
+  start:`.parking {\n  \n}`,sol:`.parking{display:grid;grid-template-columns:repeat(3,1fr)}`,hint:'repeat(3, 1fr) évite d’écrire trois fois la même colonne.',hintCode:'display: grid;\ngrid-template-columns: repeat(3, 1fr);',
+  learn:['repeat()','repeat(3, 1fr) est un raccourci pour 1fr 1fr 1fr.','.parking { grid-template-columns: repeat(3, 1fr); }'],
+  check(c){const a=c.q('.place').map(H.box);return [ok(H.uniq(a.map(x=>x.l),4).length===3,'Trois colonnes'),ok(H.uniq(a.map(x=>x.t),4).length===2,'Deux rangées')]}});
+
+/* ---------- Chapitre 4 : Position ---------- */
+const PARC=`.parcelle{position:relative;height:260px;overflow:hidden;padding:0}.grue,.panneau,.batiment,.camion{font-size:46px;line-height:1}`;
+const parc=(inner)=>`<div class="parcelle">${inner}</div>`;
+const posInfo=(c,sel)=>{const e=c.q(sel)[0];return {e,s:getComputedStyle(e),b:H.box(e),p:H.padBox(c.q('.parcelle')[0])}};
+L({ch:4,title:'La grue',brief:'Positionnez la grue dans l’angle supérieur droit de la parcelle, à 20 px du haut et à 20 px de la droite.',
+  html:parc(`<div class="batiment">🏢</div><div class="grue">🏗️</div>`),base:PARC+`.batiment{position:absolute;left:30px;bottom:0;font-size:80px}`,start:`.grue {\n  \n}`,sol:`.grue{position:absolute;top:20px;right:20px}`,hint:'Un élément en position absolute se place par rapport à son parent positionné.',hintCode:'position: absolute;\ntop: 20px;\nright: 20px;',
+  learn:['position: absolute','Sort l’élément du flux et le place avec top, right, bottom, left par rapport à son ancêtre positionné.','.grue { position: absolute; top: 20px; right: 20px; }'],
+  check(c){const {s,b,p}=posInfo(c,'.grue');return [ok(s.position==='absolute','position: absolute'),ok(H.near(b.t-p.t,20,3),'20 px depuis le haut'),ok(H.near(p.r-b.r,20,3),'20 px depuis la droite')]}});
+L({ch:4,title:'Panneau d’entrée',brief:'Placez le panneau de chantier à l’entrée : en bas à gauche, à 10 px des deux bords.',
+  html:parc(`<div class="panneau">🪧</div><div class="camion">🚚</div>`),base:PARC,start:`.panneau {\n  \n}`,sol:`.panneau{position:absolute;bottom:10px;left:10px}`,hint:'Ancrez-le avec bottom et left.',hintCode:'position: absolute;\nbottom: 10px;\nleft: 10px;',
+  learn:['bottom, left','Ces propriétés mesurent la distance entre l’élément et chacun des bords de son conteneur.','.panneau { position: absolute; bottom: 10px; left: 10px; }'],
+  check(c){const {s,b,p}=posInfo(c,'.panneau');return [ok(s.position==='absolute','position: absolute'),ok(H.near(p.b-b.b,10,3),'10 px depuis le bas'),ok(H.near(b.l-p.l,10,3),'10 px depuis la gauche')]}});
+L({ch:4,title:'La grue passe devant',brief:'La grue et le bâtiment se chevauchent, mais le bâtiment masque la grue. Faites passer la grue devant le bâtiment.',
+  html:parc(`<div class="grue">🏗️</div><div class="batiment">🏢</div>`),base:PARC+`.batiment{position:absolute;left:70px;top:60px;z-index:5;font-size:100px}.grue{position:absolute;left:90px;top:80px}`,start:`.grue {\n  \n}`,sol:`.grue{z-index:10}`,hint:'La propriété z-index règle la superposition : plus la valeur est grande, plus l’élément est devant.',hintCode:'z-index: 10;',
+  learn:['z-index','Contrôle l’ordre de superposition des éléments positionnés.','.grue { z-index: 10; }'],
+  check(c){const g=c.q('.grue')[0],b=c.q('.batiment')[0],zg=parseInt(getComputedStyle(g).zIndex)||0,zb=parseInt(getComputedStyle(b).zIndex)||0,A=H.box(g),B=H.box(b);
+    return [ok(zg>zb,'La grue a un z-index supérieur à celui du bâtiment'),ok(A.l<B.r&&A.r>B.l&&A.t<B.b&&A.b>B.t,'Les deux éléments se chevauchent toujours')]}});
+L({ch:4,title:'Décaler le camion',brief:'Le camion est garé trop à gauche. Décalez-le de 40 px vers la droite sans bouger les autres éléments.',
+  html:parc(`<div class="camion">🚚</div><div class="pelle">🚜</div>`),base:PARC+`.parcelle{display:grid;grid-auto-flow:column;justify-content:start;align-items:end;gap:10px;padding:10px}`,start:`.camion {\n  \n}`,sol:`.camion{position:relative;left:40px}`,hint:'position: relative décale l’élément à partir de sa position normale, sans modifier la place qu’il occupe.',hintCode:'position: relative;\nleft: 40px;',
+  learn:['position: relative','Décale l’élément à partir de sa place d’origine. Il devient aussi un point de repère pour ses enfants absolus.','.camion { position: relative; left: 40px; }'],
+  check(c){const e=c.q('.camion')[0],b0=c.base(e),b=e.getBoundingClientRect(),p=getComputedStyle(e).position;return [ok(p==='relative','position: relative'),ok(H.near(b.left-b0.left,40,2),'Décalé de 40 px vers la droite'),ok(H.near(b.top,b0.top,2),'Pas de décalage vertical')]}});
+L({ch:4,title:'Point de repère',brief:'Le panneau doit se coller dans l’angle inférieur droit de la parcelle, mais il file vers un autre coin. Corrigez la parcelle.',
+  html:`<div class="parcelle">${`<div class="panneau">🪧</div>`}</div>`,base:PARC+`.site{padding:50px}.parcelle{position:static;height:200px}.panneau{position:absolute;right:0;bottom:0}`,start:`.parcelle {\n  \n}`,sol:`.parcelle{position:relative}`,hint:'Un élément absolu se positionne par rapport au plus proche ancêtre positionné. La parcelle ne l’est pas.',hintCode:'position: relative;',
+  learn:['contexte de position','Pour qu’un enfant absolu se repère par rapport à son parent, le parent doit avoir une position autre que static, souvent relative.','.parcelle { position: relative; }'],
+  check(c){const pc=c.q('.parcelle')[0],b=H.box(c.q('.panneau')[0]),p=H.padBox(pc);return [ok(getComputedStyle(pc).position!=='static','La parcelle est positionnée'),ok(H.near(b.r,p.r,2)&&H.near(b.b,p.b,2),'Le panneau est dans l’angle de la parcelle')]}});
+
+/* ---------- Chapitre 5 : Dimensions ---------- */
+L({ch:5,title:'Monter le bâtiment',brief:'Le bâtiment doit mesurer 160 px de large et 220 px de haut.',
+  html:`<div class="rue"><div class="batiment">🏢</div></div>`,base:`.rue{display:grid;justify-content:start;align-items:end;height:270px}.batiment{background:#858585;border:3px solid #444;box-sizing:border-box;font-size:40px;display:grid;place-items:center}`,start:`.batiment {\n  \n}`,sol:`.batiment{width:160px;height:220px}`,hint:'Deux propriétés de dimension.',hintCode:'width: 160px;\nheight: 220px;',
+  learn:['width, height','Fixent la largeur et la hauteur de la boîte de l’élément.','.batiment { width: 160px; height: 220px; }'],
+  check(c){const b=c.q('.batiment')[0].getBoundingClientRect();return [ok(H.near(b.width,160,1),'Largeur : 160 px'),ok(H.near(b.height,220,1),'Hauteur : 220 px')]}});
+L({ch:5,title:'Épaisseur des murs',brief:'Ce mur a une largeur de 200 px et une hauteur de 120 px, mais il déborde car ses bordures et son rembourrage s’ajoutent. Sa taille totale doit être de 200 × 120 px.',
+  html:`<div class="rue"><div class="mur">MUR</div></div>`,base:`.rue{display:block}.mur{width:200px;height:120px;padding:20px;border:5px solid #444;background:#858585;color:#fff;font:800 20px system-ui}`,start:`.mur {\n  \n}`,sol:`.mur{box-sizing:border-box}`,hint:'Une propriété permet d’inclure padding et bordure dans width et height.',hintCode:'box-sizing: border-box;',
+  learn:['box-sizing','Avec border-box, width et height incluent le padding et la bordure. La taille finale est celle que vous écrivez.','* { box-sizing: border-box; }'],
+  check(c){const b=c.q('.mur')[0].getBoundingClientRect();return [ok(H.near(b.width,200,1),'Largeur totale : 200 px'),ok(H.near(b.height,120,1),'Hauteur totale : 120 px')]}});
+L({ch:5,title:'Espace entre deux immeubles',brief:'Séparez l’immeuble B de l’immeuble A par exactement 30 px, sans modifier l’immeuble A.',
+  html:`<div class="rue"><div class="b b1">A</div><div class="b b2">B</div></div>`,base:`.rue{display:grid;grid-auto-flow:column;justify-content:start;align-items:end;height:170px}.b{width:80px;height:120px;background:#858585;color:#fff;display:grid;place-items:center;font:800 24px system-ui}`,start:`.b2 {\n  \n}`,sol:`.b2{margin-left:30px}`,hint:'La marge est l’espace extérieur d’un élément.',hintCode:'margin-left: 30px;',
+  learn:['margin','Espace extérieur autour d’un élément. padding est l’espace intérieur.','.b2 { margin-left: 30px; }'],
+  check(c){const a=H.box(c.q('.b1')[0]),b=H.box(c.q('.b2')[0]);return [ok(H.near(b.l-a.r,30,2),'30 px entre les deux immeubles'),ok(H.near(a.w,80,1),'L’immeuble A n’a pas changé')]}});
+L({ch:5,title:'Limiter la hauteur de la grue',brief:'La dalle fait 600 px de large mais ne doit jamais dépasser 180 px. Gardez la largeur d’origine dans le code, mais limitez-la.',
+  html:`<div class="rue"><div class="dalle">DALLE BÉTON</div></div>`,base:`.rue{display:block}.dalle{width:600px;height:70px;background:#858585;color:#fff;display:grid;place-items:center;font:800 16px system-ui}`,start:`.dalle {\n  \n}`,sol:`.dalle{max-width:180px}`,hint:'Il existe une propriété de limite maximale.',hintCode:'max-width: 180px;',
+  learn:['max-width','Plafonne la largeur : l’élément peut rétrécir mais ne dépassera jamais cette valeur.','.dalle { max-width: 180px; }'],
+  check(c){const w=c.q('.dalle')[0].getBoundingClientRect().width;return [ok(w<=181,'La dalle ne dépasse pas 180 px'),ok(w>=150,'La dalle reste suffisamment large')]}});
+
+/* ---------- Chapitre 6 : Couleurs ---------- */
+const MAISON=`<div class="facade"><div class="fenetre"></div><div class="fenetre f2"></div><div class="porte"></div></div>`;
+const MBASE=`.facade{position:relative;width:220px;height:170px;border:2px solid #333;background:#fff}.fenetre{position:absolute;top:24px;left:24px;width:50px;height:50px;border:2px solid #333}.f2{left:146px}.porte{position:absolute;bottom:0;left:85px;width:48px;height:84px;border:2px solid #333}`;
+L({ch:6,title:'Peindre la façade',brief:'La façade doit être gris béton (#858585), les fenêtres bleues (#4A90E2) et la porte orange (#F28C28).',
+  html:`<div class="rue">${MAISON}</div>`,base:`.rue{display:block;padding:20px}`+MBASE,start:`.facade {\n  \n}\n\n.fenetre {\n  \n}\n\n.porte {\n  \n}`,
+  sol:`.facade{background-color:#858585}.fenetre{background-color:#4A90E2}.porte{background-color:#F28C28}`,hint:'La propriété à utiliser est background-color pour chacune des trois règles.',hintCode:'.facade { background-color: #858585; }',
+  learn:['background-color','Définit la couleur de fond. Les couleurs s’écrivent en hexadécimal (#858585), rgb() ou par nom.','.facade { background-color: #858585; }'],
+  check(c){const f=H.rgb(getComputedStyle(c.q('.facade')[0]).backgroundColor),w=H.rgb(getComputedStyle(c.q('.fenetre')[0]).backgroundColor),p=H.rgb(getComputedStyle(c.q('.porte')[0]).backgroundColor);
+    return [ok(f&&f.a>0.9&&Math.abs(f.r-133)<28&&Math.abs(f.g-133)<28&&Math.abs(f.b-133)<28,'Façade gris béton'),ok(w&&w.a>0.9&&w.b>150&&w.r<130,'Fenêtres bleues'),ok(p&&p.a>0.9&&p.r>200&&p.g>100&&p.g<180&&p.b<90,'Porte orange')]}});
+L({ch:6,title:'Un ciel dégradé',brief:'Le ciel doit avoir un fond en dégradé linéaire (du bleu en haut vers le blanc en bas).',
+  html:`<div class="ciel">CIEL</div>`,base:`.ciel{height:200px;display:grid;place-items:end center;color:#fff;font:800 16px system-ui;padding:10px;border:3px solid #4d4a3f}`,start:`.ciel {\n  \n}`,sol:`.ciel{background:linear-gradient(#4A90E2,#fff)}`,hint:'Une image de fond peut être un dégradé : linear-gradient().',hintCode:'background: linear-gradient(#4A90E2, #ffffff);',
+  learn:['linear-gradient()','Crée un dégradé entre deux couleurs ou plus. Par défaut, il va du haut vers le bas.','.ciel { background: linear-gradient(#4A90E2, #fff); }'],
+  check(c){const s=getComputedStyle(c.q('.ciel')[0]).backgroundImage;return [ok(/gradient/.test(s),'Le fond est un dégradé'),ok((s.match(/rgb/g)||[]).length>=2,'Le dégradé contient au moins deux couleurs')]}});
+L({ch:6,title:'Barrières et vitres',brief:'La barrière doit avoir une bordure orange pleine de 4 px. La vitre doit être à moitié transparente.',
+  html:`<div class="rue"><div class="barriere">BARRIÈRE</div><div class="vitre">VITRE</div></div>`,base:`.rue{display:grid;grid-auto-flow:column;justify-content:start;gap:16px;align-items:center;padding:30px}.barriere,.vitre{width:130px;height:80px;display:grid;place-items:center;font:800 14px system-ui;background:#fff}.vitre{background:#4A90E2;color:#fff}`,
+  start:`.barriere {\n  \n}\n\n.vitre {\n  \n}`,sol:`.barriere{border:4px solid #F28C28}.vitre{opacity:.5}`,hint:'Le raccourci border prend une épaisseur, un style et une couleur. L’opacité va de 0 à 1.',hintCode:'border: 4px solid #F28C28;\nopacity: 0.5;',
+  learn:['border, opacity','border dessine un contour (épaisseur, style, couleur). opacity règle la transparence de 0 à 1.','.vitre { opacity: .5; }'],
+  check(c){const b=getComputedStyle(c.q('.barriere')[0]),col=H.rgb(b.borderTopColor),o=parseFloat(getComputedStyle(c.q('.vitre')[0]).opacity);
+    return [ok(parseFloat(b.borderTopWidth)>=3.5&&b.borderTopStyle==='solid','Bordure pleine de 4 px'),ok(col&&col.r>200&&col.g>100&&col.g<180&&col.b<90,'Bordure orange'),ok(o>=.3&&o<=.7,'Vitre à moitié transparente')]}});
+
+/* ---------- Chapitre 7 : Signalétique (modèle à reproduire) ---------- */
+const PB=`.site{display:block;padding:20px}`;
+const PAN=(o)=>L(Object.assign({ch:7,base:PB,sol:o.ref,check(c){return modelCheck(this,c)}},o));
+PAN({title:'Panneau d’interdiction',brief:'Le texte du panneau est déjà en place. Ajoutez le CSS pour que votre panneau ressemble au modèle : fond, bordure, alignement et style du texte.',
+ html:`<div class="panneau"><h1>Chantier interdit au public</h1><p>Danger de mort</p></div>`,
+ ref:`.panneau {\n  background: #FFC800;\n  border: 6px solid #111111;\n  padding: 18px;\n  text-align: center;\n  width: 320px;\n  margin: 0 auto;\n}\n.panneau h1 {\n  margin: 0 0 8px;\n  font-size: 28px;\n  font-weight: 800;\n  text-transform: uppercase;\n  color: #111111;\n  line-height: 1.1;\n}\n.panneau p {\n  margin: 0;\n  font-size: 16px;\n  color: #111111;\n}`,
+ start:`.panneau {\n  \n}\n\n.panneau h1 {\n  \n}\n\n.panneau p {\n  \n}`,
+ crit:[{l:'Fond et bordure du panneau',s:'.panneau',p:['backgroundColor','borderTopWidth','borderTopColor','borderTopStyle']},
+  {l:'Taille et position du panneau',s:'.panneau',g:1},{l:'Alignement du texte',s:'.panneau',p:['textAlign']},
+  {l:'Style du titre',s:'h1',p:['fontSize','fontWeight','textTransform','color']},{l:'Style du sous-titre',s:'p',p:['fontSize','color']}],
+ hint:'Activez le mode débogage et cliquez sur le panneau, le titre et le sous-titre du modèle : leurs valeurs s’affichent.',
+ learn:['text-align, text-transform','text-align aligne le texte dans sa boîte (left, center, right). text-transform change la casse sans toucher au HTML.','.panneau { text-align: center; }\nh1 { text-transform: uppercase; }'.replace(/\n/g,' ')]});
+PAN({title:'Panneau d’information',brief:'Reproduisez ce panneau destiné aux riverains : fond bleu, coins arrondis, un titre espacé en majuscules et une note en italique.',
+ html:`<div class="info"><h2>Information riverains</h2><p>Les travaux ont lieu de 7h30 à 17h.</p><p class="note">Merci de votre compréhension.</p></div>`,
+ ref:`.info {\n  background: #1f5fa8;\n  color: #ffffff;\n  border-radius: 16px;\n  padding: 20px 24px;\n  max-width: 360px;\n}\n.info h2 {\n  margin: 0 0 10px;\n  font-size: 22px;\n  letter-spacing: 2px;\n  text-transform: uppercase;\n}\n.info p {\n  margin: 0 0 8px;\n  font-size: 15px;\n  line-height: 1.4;\n}\n.info .note {\n  font-style: italic;\n  opacity: 0.8;\n  margin: 0;\n}`,
+ start:`.info {\n  \n}\n\n.info h2 {\n  \n}\n\n.info p {\n  \n}\n\n.info .note {\n  \n}`,
+ crit:[{l:'Fond, couleur et coins du panneau',s:'.info',p:['backgroundColor','color','borderTopLeftRadius']},{l:'Taille et position du panneau',s:'.info',g:1},
+  {l:'Style du titre',s:'h2',p:['fontSize','letterSpacing','textTransform']},{l:'Texte courant',s:'p',p:['fontSize','marginBottom']},{l:'Note en italique, légèrement transparente',s:'.note',p:['fontStyle','opacity']}],
+ hint:'Les coins arrondis se règlent avec border-radius, l’espacement des lettres avec letter-spacing.',
+ learn:['border-radius, letter-spacing','border-radius arrondit les coins d’une boîte. letter-spacing espace les lettres.','.info { border-radius: 16px; }']});
+PAN({title:'Horaires du chantier',brief:'Reproduisez le tableau des horaires : un bandeau de titre sur toute la largeur, puis les jours à gauche et les horaires alignés à droite.',
+ html:`<div class="horaires"><h2>Horaires</h2><span>Lundi – vendredi</span><b>7h30 – 17h</b><span>Samedi</span><b>8h – 12h</b><span>Dimanche</span><b>Fermé</b></div>`,
+ ref:`.horaires {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 8px 24px;\n  background: #ffffff;\n  border: 4px solid #111111;\n  padding: 16px;\n  width: 360px;\n}\n.horaires h2 {\n  grid-column: 1 / -1;\n  margin: 0;\n  text-align: center;\n  font-size: 24px;\n  background: #111111;\n  color: #FFC800;\n  padding: 6px;\n}\n.horaires span {\n  color: #444444;\n}\n.horaires b {\n  text-align: right;\n}`,
+ start:`.horaires {\n  \n}\n\n.horaires h2 {\n  \n}\n\n.horaires span {\n  \n}\n\n.horaires b {\n  \n}`,
+ crit:[{l:'Cadre du panneau',s:'.horaires',p:['backgroundColor','borderTopWidth','borderTopColor'],g:1},{l:'Bandeau de titre',s:'h2',p:['backgroundColor','color','textAlign','fontSize'],g:1},
+  {l:'Colonne des jours',s:'span',p:['color'],g:1},{l:'Colonne des horaires',s:'b',p:['textAlign'],g:1}],
+ hint:'Deux colonnes dont la première s’ajuste au texte, un titre qui s’étend sur toutes les colonnes : pensez à grid-column: 1 / -1.',
+ learn:['grid pour la mise en page de texte','Une grille met en page des textes : deux colonnes pour un tableau, un titre qui s’étend avec grid-column: 1 / -1.','.horaires { display: grid; grid-template-columns: auto 1fr; }']});
+PAN({title:'Accès chantier',brief:'Reproduisez le panneau d’accès : un titre en haut, deux encarts côte à côte et un bandeau d’avertissement en bas, sur toute la largeur.',
+ html:`<div class="acces"><h1>Accès chantier</h1><section class="vehicules"><h2>Véhicules</h2><p>Entrée rue Pasteur</p></section><section class="pietons"><h2>Piétons</h2><p>Entrée rue Voltaire</p></section><footer>Casque obligatoire</footer></div>`,
+ ref:`.acces {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  grid-template-areas:\n    "titre titre"\n    "veh pie"\n    "pied pied";\n  gap: 10px;\n  width: 420px;\n  background: #ffffff;\n  border: 4px solid #111111;\n  padding: 12px;\n}\n.acces h1 {\n  grid-area: titre;\n  margin: 0;\n  background: #111111;\n  color: #FFC800;\n  text-align: center;\n  font-size: 24px;\n  padding: 8px;\n  text-transform: uppercase;\n}\n.acces .vehicules {\n  grid-area: veh;\n  background: #F28C28;\n  padding: 10px;\n}\n.acces .pietons {\n  grid-area: pie;\n  background: #3DBA6A;\n  padding: 10px;\n}\n.acces footer {\n  grid-area: pied;\n  background: #E5484D;\n  color: #ffffff;\n  text-align: center;\n  padding: 8px;\n  font-weight: 700;\n}\n.acces h2 {\n  margin: 0 0 4px;\n  font-size: 17px;\n}\n.acces p {\n  margin: 0;\n  font-size: 14px;\n}`,
+ start:`.acces {\n  \n}\n\n.acces h1 {\n  \n}\n\n.acces .vehicules {\n  \n}\n\n.acces .pietons {\n  \n}\n\n.acces footer {\n  \n}\n\n.acces h2 {\n  \n}\n\n.acces p {\n  \n}`,
+ crit:[{l:'Cadre du panneau',s:'.acces',p:['backgroundColor','borderTopWidth'],g:1},{l:'Titre',s:'h1',p:['backgroundColor','color','textAlign','textTransform'],g:1},
+  {l:'Encarts véhicules et piétons',s:'section',p:['backgroundColor'],g:1},{l:'Bandeau d’avertissement',s:'footer',p:['backgroundColor','color','textAlign','fontWeight'],g:1},
+  {l:'Titres et textes des encarts',s:'h2, p',p:['fontSize']}],
+ hint:'Une grille de deux colonnes avec grid-template-areas règle la disposition. Chaque bloc choisit sa zone avec grid-area.',
+ learn:['grid-template-areas pour une mise en page','Nommer les zones avec grid-template-areas permet de dessiner la disposition d’un panneau, d’une page ou d’un plan.','.acces { grid-template-areas: "t t" "a b" "p p"; }']});
+PAN({title:'Consignes de sécurité',brief:'Reproduisez le panneau des consignes : cadre vert arrondi, titre souligné, et une liste sans puces dont chaque ligne porte un liseré orange.',
+ html:`<div class="consignes"><h2>Sécurité</h2><ul><li>Casque obligatoire</li><li>Gilet haute visibilité</li><li>Chaussures de sécurité</li></ul></div>`,
+ ref:`.consignes {\n  width: 340px;\n  background: #ffffff;\n  border: 4px solid #3DBA6A;\n  border-radius: 10px;\n  padding: 14px 18px;\n}\n.consignes h2 {\n  margin: 0 0 10px;\n  color: #2a8a4f;\n  font-size: 22px;\n  border-bottom: 2px solid #3DBA6A;\n  padding-bottom: 6px;\n}\n.consignes ul {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: grid;\n  gap: 8px;\n}\n.consignes li {\n  border-left: 8px solid #F28C28;\n  padding: 6px 10px;\n  background: #fdf3e6;\n  font-weight: 600;\n}`,
+ start:`.consignes {\n  \n}\n\n.consignes h2 {\n  \n}\n\n.consignes ul {\n  \n}\n\n.consignes li {\n  \n}`,
+ crit:[{l:'Cadre du panneau',s:'.consignes',p:['borderTopColor','borderTopWidth','borderTopLeftRadius'],g:1},{l:'Titre souligné',s:'h2',p:['color','fontSize','borderBottomWidth','borderBottomColor'],g:1},
+  {l:'Liste sans puces',s:'ul',p:['listStyleType']},{l:'Lignes de la liste',s:'li',p:['borderLeftWidth','borderLeftColor','backgroundColor','fontWeight'],g:1}],
+ hint:'La puce se retire avec list-style: none, et les lignes sont espacées par un gap sur la liste en grille.',
+ learn:['list-style, border-left','list-style: none retire les puces. Un seul côté de bordure (border-left) crée un liseré.','li { list-style: none; border-left: 8px solid orange; }']});
+PAN({title:'Permis de construire',brief:'Dernier panneau : l’affichage réglementaire. Un bandeau bleu avec le titre et le numéro, la liste d’informations en deux colonnes, et un pied jaune. Tout est à mettre en page.',
+ html:`<div class="permis"><header><h1>Permis de construire</h1><span>N° PC 075 118 26 A0042</span></header><dl><dt>Maître d’ouvrage</dt><dd>Société Rousseau Habitat</dd><dt>Architecte</dt><dd>Atelier Roche</dd><dt>Surface créée</dt><dd>1 240 m²</dd></dl><footer>Affichage obligatoire</footer></div>`,
+ ref:`.permis {\n  width: 440px;\n  background: #f4f4f1;\n  border: 4px solid #1d4f91;\n}\n.permis header {\n  background: #1d4f91;\n  color: #ffffff;\n  padding: 12px 16px;\n  display: grid;\n  grid-template-columns: 1fr auto;\n  align-items: center;\n}\n.permis h1 {\n  margin: 0;\n  font-size: 22px;\n  text-transform: uppercase;\n}\n.permis header span {\n  font-size: 12px;\n  background: #FFC800;\n  color: #111111;\n  padding: 3px 8px;\n  font-weight: 700;\n}\n.permis dl {\n  margin: 0;\n  padding: 12px 16px;\n  display: grid;\n  grid-template-columns: 140px 1fr;\n  gap: 6px 12px;\n}\n.permis dt {\n  color: #666666;\n  font-size: 13px;\n  text-transform: uppercase;\n}\n.permis dd {\n  margin: 0;\n  font-weight: 600;\n}\n.permis footer {\n  background: #FFC800;\n  text-align: center;\n  padding: 8px;\n  font-weight: 800;\n  text-transform: uppercase;\n}`,
+ start:`.permis {\n  \n}\n\n.permis header {\n  \n}\n\n.permis h1 {\n  \n}\n\n.permis header span {\n  \n}\n\n.permis dl {\n  \n}\n\n.permis dt {\n  \n}\n\n.permis dd {\n  \n}\n\n.permis footer {\n  \n}`,
+ crit:[{l:'Cadre du panneau',s:'.permis',p:['backgroundColor','borderTopColor','borderTopWidth'],g:1},{l:'Bandeau bleu',s:'header',p:['backgroundColor','color'],g:1},
+  {l:'Titre du bandeau',s:'h1',p:['fontSize','textTransform'],g:1},{l:'Pastille du numéro',s:'header span',p:['backgroundColor','color','fontWeight','fontSize'],g:1},
+  {l:'Liste d’informations en deux colonnes',s:'dt, dd',g:1},{l:'Libellés et valeurs',s:'dt, dd',p:['color','fontSize','fontWeight','textTransform']},{l:'Pied jaune',s:'footer',p:['backgroundColor','textAlign','fontWeight','textTransform'],g:1}],
+ hint:'Comptez les grilles : une pour le bandeau (titre et numéro), une pour la liste (libellés et valeurs). N’oubliez pas de remettre les marges de la liste à 0.',
+ learn:['composer plusieurs grilles','Une mise en page complexe se construit en imbriquant des grilles simples : une par bloc.','.permis dl { display: grid; grid-template-columns: 140px 1fr; }']});
+
+/* ---------- Chapitre 7 : Animations ---------- */
+const rulesOf=(c)=>{try{return [...c.sheet.cssRules]}catch(e){return []}};
+const kfFor=(c,name)=>rulesOf(c).find(r=>r.type===7&&r.name===name);
+const ANIM=`.rue{display:grid;place-content:center;height:200px}.camion,.grue,.panneau{font-size:64px;line-height:1;display:block}`;
+L({ch:8,title:'Le camion avance',brief:'Quand on survole le camion, il doit glisser de 100 px vers la droite en une seconde, en douceur (pas de saut brusque).',
+  html:`<div class="rue"><div class="camion">🚚</div></div>`,base:ANIM,start:`.camion {\n  \n}\n\n.camion:hover {\n  \n}`,sol:`.camion{transition:transform 1s ease}.camion:hover{transform:translateX(100px)}`,hint:'Il vous faut une transition sur le camion et un transform sur son état :hover.',hintCode:'.camion { transition: transform 1s ease; }\n.camion:hover { transform: translateX(100px); }',
+  learn:['transition, transform','transition adoucit le passage d’un état à un autre ; transform déplace, tourne ou agrandit sans casser la mise en page.','.camion:hover { transform: translateX(100px); }'],
+  check(c){const s=getComputedStyle(c.q('.camion')[0]),d=H.dur(s.transitionDuration),pr=s.transitionProperty;
+    const hov=rulesOf(c).find(r=>r.selectorText&&/\.camion:hover/.test(r.selectorText)&&/translate/.test(r.style.transform||''));
+    return [ok(d>=0.3&&/transform|all/.test(pr),'Une transition sur transform dure au moins 0,3 s'),ok(!!hov,'Au survol, le camion se translate')]}});
+L({ch:8,title:'La grue tourne',brief:'Faites pivoter la grue sur elle-même en continu : un tour complet toutes les 4 secondes, à vitesse constante.',
+  html:`<div class="rue"><div class="grue">🏗️</div></div>`,base:ANIM,start:`@keyframes tourne {\n  \n}\n\n.grue {\n  \n}`,sol:`@keyframes tourne{to{transform:rotate(360deg)}}.grue{animation:tourne 4s linear infinite}`,hint:'Déclarez des @keyframes qui finissent à rotate(360deg), puis appliquez-les avec animation.',hintCode:'@keyframes tourne { to { transform: rotate(360deg); } }\n.grue { animation: tourne 4s linear infinite; }',
+  learn:['@keyframes, animation','@keyframes décrit les étapes d’une animation ; animation l’applique avec durée, courbe et répétition.','.grue { animation: tourne 4s linear infinite; }'],
+  check(c){const s=getComputedStyle(c.q('.grue')[0]),n=s.animationName,k=n&&n!=='none'?kfFor(c,n):null;
+    return [ok(!!k&&/rotate/.test(k.cssText),'Les @keyframes font pivoter la grue'),ok(H.dur(s.animationDuration)>=3.5&&H.dur(s.animationDuration)<=4.5,'Un tour dure environ 4 secondes'),ok(s.animationIterationCount==='infinite','L’animation tourne sans fin'),ok(/linear/.test(s.animationTimingFunction),'À vitesse constante (linear)')]}});
+L({ch:8,title:'Panneau lumineux',brief:'Faites clignoter le panneau de signalisation : il doit disparaître puis réapparaître toutes les secondes, indéfiniment.',
+  html:`<div class="rue"><div class="panneau">🚧</div></div>`,base:ANIM,start:`@keyframes clignote {\n  \n}\n\n.panneau {\n  \n}`,sol:`@keyframes clignote{50%{opacity:0}}.panneau{animation:clignote 1s infinite}`,hint:'Animez l’opacité : à 50 % de l’animation, elle tombe à 0.',hintCode:'@keyframes clignote { 50% { opacity: 0; } }\n.panneau { animation: clignote 1s infinite; }',
+  learn:['animation-iteration-count','infinite répète l’animation sans fin. animation-delay la décale dans le temps.','.panneau { animation: clignote 1s infinite; }'],
+  check(c){const s=getComputedStyle(c.q('.panneau')[0]),n=s.animationName,k=n&&n!=='none'?kfFor(c,n):null,d=H.dur(s.animationDuration);
+    return [ok(!!k&&/opacity/.test(k.cssText),'Les @keyframes modifient l’opacité'),ok(d>0&&d<=2,'Un clignotement dure 2 secondes ou moins'),ok(s.animationIterationCount==='infinite','Le clignotement ne s’arrête jamais')]}});
+
+
+/* ---------- Chapitre 9 : Grand chantier ---------- */
+L({ch:9,title:'Livraison de l’ensemble',brief:'Organisez le chantier : parcelle en deux colonnes avec 12 px d’espace, quatre palettes alignées avec 10 px d’espace dans la zone de stockage, grue dans l’angle supérieur droit du chantier (à 10 px).',
+  html:`<div class="chantier"><div class="zone-stock">${Array.from({length:4},()=>it('palette','📦')).join('')}</div><div class="bureaux">${it('','🏛️')}</div><div class="batiment">🏢</div><div class="grue">🏗️</div></div>`,
+  base:`.chantier{min-height:260px}.zone-stock,.bureaux{background:#0002;padding:6px;border-radius:4px}.batiment,.grue{font-size:44px;line-height:1}`,
+  start:`.chantier {\n  \n}\n\n.zone-stock {\n  \n}\n\n.grue {\n  \n}`,sol:`.chantier{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}.zone-stock{display:grid;grid-template-columns:repeat(4,56px);gap:10px}.grue{position:absolute;top:10px;right:10px}`,hint:'Trois blocs : grid + position: relative sur .chantier, une grille de colonnes de 56 px sur .zone-stock, position: absolute sur .grue.',hintCode:'.chantier { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: relative; }',
+  learn:['grid + position','Ces systèmes se combinent : une grille organise les zones, une autre range leur contenu et position place les équipements.','.chantier { display: grid; }'],
+  check(c){const ch=c.q('.chantier')[0],cs=getComputedStyle(ch),st=H.box(c.q('.zone-stock')[0]),bu=H.box(c.q('.bureaux')[0]),pl=c.q('.zone-stock .item').map(H.box),g=getComputedStyle(c.q('.grue')[0]),gb=H.box(c.q('.grue')[0]),p=H.padBox(ch);
+    return [ok(cs.display==='grid'&&bu.l>st.l+20,'La parcelle est en grille de deux colonnes'),ok(pl.length>1&&sameRow(c.q('.zone-stock .item'))&&pl.every((x,i)=>i===0||H.near(x.l-pl[i-1].r,10,2)),'Palettes alignées, 10 px entre chacune'),ok(g.position==='absolute'&&H.near(gb.t-p.t,10,3)&&H.near(p.r-gb.r,10,3),'Grue en haut à droite, à 10 px'),ok(H.near(bu.l-st.r,12,3)||bu.t>st.b-1,'12 px entre les zones')]}});
+L({ch:9,title:'Chantier en désordre',brief:'Tout est de travers : les camions sont empilés, les palettes débordent, le bâtiment est trop large, les panneaux sont tassés à gauche et la grue traîne au sol. Corrigez le CSS existant.',
+  html:`<div class="camions">${camions(3)}</div><div class="stock">${Array.from({length:5},()=>it('palette','📦')).join('')}</div><div class="batiment">🏢</div><div class="panneaux">${it('','🚧')}${it('','🪧')}${it('','⚠️')}</div><div class="grue">🏗️</div>`,
+  base:`.site{padding-top:60px;padding-bottom:20px}.stock{grid-auto-flow:row}.camions,.stock,.panneaux{background:#0002;padding:6px;margin-bottom:10px;border-radius:4px}.batiment{background:#858585;color:#fff;font-size:30px;height:60px;display:grid;place-items:center;margin-bottom:10px}.grue{font-size:44px}`,
+  start:`.camions { display: grid; }\n.stock { display: grid; grid-template-columns: repeat(5, 56px); width: 150px; }\n.batiment { width: 900px; }\n.panneaux { display: grid; grid-auto-flow: column; justify-content: start; }\n.grue { position: static; }`,
+  sol:`.camions{display:grid;grid-auto-flow:column}.stock{display:grid;grid-template-columns:repeat(auto-fill,56px);width:150px;gap:6px}.batiment{width:300px}.panneaux{display:grid;grid-auto-flow:column;justify-content:space-between}.grue{position:absolute;top:10px;right:10px}`,hint:'Cinq problèmes, cinq corrections : grid-auto-flow, auto-fill, width, justify-content, position: absolute.',hintCode:'.camions { grid-auto-flow: column; }\n.stock { grid-template-columns: repeat(auto-fill, 56px); }',
+  learn:['débogage','Quand une mise en page casse, regardez d’abord le conteneur : display, taille, position. Le mode débogage de CSS BTP affiche ces valeurs.','/* un problème à la fois */'],
+  check(c){const cam=c.q('.camions .item'),sk=H.inner(c.q('.stock')[0]),pals=c.q('.stock .item').map(H.box),bw=c.q('.batiment')[0].getBoundingClientRect().width,pn=H.inner(c.q('.panneaux')[0]),pb=c.q('.panneaux .item').map(H.box),g=getComputedStyle(c.q('.grue')[0]),gb=H.box(c.q('.grue')[0]),sp=H.padBox(c.q('.site')[0]);
+    return [ok(cam.length&&sameRow(cam)&&H.box(cam[1]).l>H.box(cam[0]).l,'Camions alignés sur une ligne'),ok(pals.every(x=>x.r<=sk.r+1),'Les palettes ne débordent plus du stock'),ok(bw<=301,'Bâtiment de 300 px au maximum'),ok(H.near(pb[0].l,pn.l,2)&&H.near(pb[2].r,pn.r,2),'Panneaux répartis sur toute la largeur'),ok(g.position==='absolute'&&gb.t-sp.t<=30&&sp.r-gb.r<=30,'Grue en haut à droite du chantier')]}});
+
+/* ================= Moteur ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const view=$('#view');
+let SAVE={done:{},bonus:0,mute:false};
+try{const s=JSON.parse(localStorage.getItem('cssbtp2')||'null');if(s&&s.done)SAVE=Object.assign(SAVE,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem('cssbtp2',JSON.stringify(SAVE))}catch(e){}};
+let AC=null;
+function beep(seq){if(SAVE.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;seq.forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9})}catch(e){}}
+const SND={ok:()=>beep([[523,.1],[659,.1],[784,.1],[1047,.24]]),ko:()=>beep([[140,.3,'sawtooth']]),part:()=>beep([[392,.12],[330,.2]]),tick:()=>beep([[900,.04]])};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const unlocked=i=>i===0||!!SAVE.done[LEVELS[i-1].id]||LEVELS[i].ch===FINAL;
+const totalXP=()=>Object.values(SAVE.done).reduce((a,d)=>a+100+25*(d.stars-1),0)+(SAVE.bonus||0);
+const totalBud=()=>Object.values(SAVE.done).reduce((a,d)=>a+d.budget,0);
+function stats(){$('#xp').textContent=totalXP();$('#bud').textContent=totalBud().toLocaleString('fr-FR')+' €';
+  const m=$('#mute');m.textContent='Son : '+(SAVE.mute?'non':'oui');m.setAttribute('aria-pressed',SAVE.mute)}
+function setNav(k){const items=[['formation','Formation'],['libre','Chantier libre'],['timer','Défi chronométré'],['chef','Chef de chantier'],['dict','Dictionnaire']];
+  $('#nav').innerHTML=items.map(([id,t])=>`<button data-go="${id}"${k===id?' aria-current="true"':''}>${t}</button>`).join('')}
+
+/* --- scène --- */
+let G=null,shadow=null,userStyle=null,baseRects=new Map(),timerId=null,modelRoot=null;
+function mount(level,code){
+  const host=$('#stage');shadow=host.shadowRoot||host.attachShadow({mode:'open'});
+  shadow.innerHTML=`<style>${COMMON}</style><style>${level.base||''}</style><style id="u"></style><div class="site">${level.html}</div>`;
+  userStyle=shadow.getElementById('u');baseRects=new Map();
+  shadow.querySelectorAll('.site, .site *').forEach(e=>baseRects.set(e,e.getBoundingClientRect()));
+  shadow.addEventListener('click',inspect);
+  applyCode(code);
+  if(level.ref)mountModel(level);
+}
+function applyCode(code){
+  if(!userStyle)return;
+  if(G&&G.level.mode==='sel'){shadow.querySelectorAll('.hit,.bad,.good').forEach(e=>e.classList.remove('hit','bad','good'));
+    try{if(code.trim())shadow.querySelectorAll(code.trim()).forEach(e=>{if(e.tagName!=='STYLE')e.classList.add('hit')})}catch(e){}}
+  else userStyle.textContent=code;
+}
+const makeCtx=()=>({q:s=>[...shadow.querySelectorAll(s)].filter(e=>e.tagName!=='STYLE'),get qa(){return this.q},base:e=>baseRects.get(e),sheet:userStyle.sheet});
+/* --- comparaison avec un modèle --- */
+function sameVal(p,a,b){
+  const ca=H.rgb(a),cb=H.rgb(b);
+  if(/color$/i.test(p)||(ca&&cb&&p!=='opacity')){if(!ca||!cb)return a===b;return Math.abs(ca.r-cb.r)<=12&&Math.abs(ca.g-cb.g)<=12&&Math.abs(ca.b-cb.b)<=12&&Math.abs(ca.a-cb.a)<=.12}
+  if(p==='fontWeight')return Math.abs((+a||400)-(+b||400))<=100;
+  if(p==='opacity')return Math.abs(parseFloat(a)-parseFloat(b))<=.12;
+  const na=parseFloat(a),nb=parseFloat(b);
+  if(Number.isFinite(na)&&Number.isFinite(nb)&&/(px|^-?[\d.]+$)/.test(a)&&/(px|^-?[\d.]+$)/.test(b))return Math.abs(na-nb)<=1;
+  if(/^(normal|0px)$/.test(a)&&/^(normal|0px)$/.test(b))return true;
+  return a===b;
+}
+function modelCheck(l){
+  const U=shadow,M=modelRoot,items=[];
+  const uS=U.querySelector('.site').getBoundingClientRect(),mS=M.querySelector('.site').getBoundingClientRect();
+  const all=(r,s)=>[...r.querySelectorAll(s)].filter(e=>e.tagName!=='STYLE');
+  for(const c of l.crit){
+    const us=all(U,c.s),ms=all(M,c.s);let good=us.length>0&&us.length===ms.length;
+    if(good)us.forEach((u,i)=>{const m=ms[i],su=getComputedStyle(u),sm=getComputedStyle(m);
+      (c.p||[]).forEach(p=>{if(!sameVal(p,su[p],sm[p]))good=false});
+      if(c.g){const ru=u.getBoundingClientRect(),rm=m.getBoundingClientRect();
+        const d=[(ru.left-uS.left)-(rm.left-mS.left),(ru.top-uS.top)-(rm.top-mS.top),ru.width-rm.width,ru.height-rm.height];
+        if(d.some(x=>Math.abs(x)>(c.tol||5)))good=false}});
+    items.push(ok(good,c.l));
+  }
+  return items;
+}
+function mountModel(level){
+  const host=$('#model');if(!host)return;modelRoot=host.shadowRoot||host.attachShadow({mode:'open'});
+  modelRoot.innerHTML=`<style>${COMMON}</style><style>${level.base||''}</style><style>${level.ref}</style><div class="site">${level.html}</div>`;
+  modelRoot.addEventListener('click',inspect);
+}
+function inspect(ev){
+  if(!G||!G.debug)return;const e=ev.target;if(!e||!e.closest||!e.closest('.site'))return;ev.preventDefault();
+  [shadow,modelRoot].forEach(r=>r&&r.querySelectorAll('.inspect').forEach(x=>x.classList.remove('inspect')));
+  e.classList.add('inspect');
+  const s=getComputedStyle(e),r=e.getBoundingClientRect(),p=e.parentElement?getComputedStyle(e.parentElement):null;
+  const tag=e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].filter(c=>!['inspect','hit','good','bad'].includes(c)).map(c=>'.'+c).join('');
+  const who=modelRoot&&e.getRootNode()===modelRoot?'MODÈLE · ':'';
+  const ex=[];if(/grid/.test(s.display))ex.push(`grid-template-columns: ${s.gridTemplateColumns} · grid-auto-flow: ${s.gridAutoFlow} · gap: ${s.gap} · justify-content: ${s.justifyContent} · align-items: ${s.alignItems}`);
+  if(p&&/grid/.test(p.display))ex.push(`conteneur parent : display: ${p.display}`);
+  $('#dbg').innerHTML=`<b style="color:var(--yellow)">${esc(who+tag)}</b> · ${Math.round(r.width)} × ${Math.round(r.height)} px<br>display: ${s.display} · position: ${s.position} · z-index: ${s.zIndex}<br>margin: ${s.margin} · padding: ${s.padding} · box-sizing: ${s.boxSizing}<br>color: ${s.color} · background: ${s.backgroundColor}<br>font-size: ${s.fontSize} · font-weight: ${s.fontWeight} · line-height: ${s.lineHeight} · text-align: ${s.textAlign}<br>border: ${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor} · border-radius: ${s.borderTopLeftRadius}${ex.length?'<br>'+ex.map(esc).join('<br>'):''}`;
+}
+
+/* --- vues --- */
+function home(){
+  setNav('');const d=Object.keys(SAVE.done).length,n=LEVELS.length;
+  view.innerHTML=`<section class="hero"><div><div class="eyebrow">Jeu d’apprentissage du CSS · ${n} chantiers</div><h1>CSS<br><span>BTP</span></h1>
+  <p>Vous êtes chef de chantier. Chaque ligne de CSS fait avancer les travaux : alignez les camions, tracez le terrain, implantez la grue, construisez et mettez en service. Une mauvaise ligne et tout le chantier se désorganise.</p></div>
+  <div class="code-sample"><em>.zone-livraison</em> {
+  <b>display</b>: grid;
+  <b>grid-auto-flow</b>: column;
+  <b>justify-content</b>: space-around;
+}
+<span style="color:var(--mute)">/* de la ligne de code au chantier construit */</span></div></section>
+  <div class="modes">
+  <button class="mode" data-go="formation"><span class="tag">Mode principal</span><h3>Formation</h3><small>${LEVELS.filter(l=>l.ch<FINAL).length} missions guidées, des sélecteurs aux animations.</small></button>
+  <button class="mode" data-go="libre"><span class="tag">Créativité</span><h3>Chantier libre</h3><small>Un terrain prêt à l’emploi et votre CSS, sans bonne ni mauvaise réponse.</small></button>
+  <button class="mode" data-go="timer"><span class="tag">Challenge</span><h3>Défi chronométré</h3><small>Une mission tirée au hasard, 90 secondes pour la résoudre.</small></button>
+  <button class="mode" data-go="chef"><span class="tag">Expert</span><h3>Chef de chantier</h3><small>Un chantier complet à organiser ou à remettre en ordre.</small></button></div>
+  <div class="overall"><span>${d} / ${n} chantiers livrés</span><div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div><button class="btn ghost sm" data-go="dict">Dictionnaire du chantier</button></div>`;
+}
+function plan(chs,lock,key){
+  setNav(key);
+  view.innerHTML=`<div class="eyebrow">${key==='chef'?'Mode expert':'Formation'} · ${lock?'les chantiers se débloquent dans l’ordre':'tous les chantiers sont ouverts'}</div>`+chs.map(c=>{
+    const ls=LEVELS.filter(l=>l.ch===c.n);
+    return `<section class="chap"><div class="chap-head"><span class="eyebrow">Chapitre ${c.n}</span><h2>${c.name}</h2><span class="prop">${c.prop}</span></div><div class="lvls">`+ls.map((l,i)=>{
+      const idx=LEVELS.indexOf(l),d=SAVE.done[l.id],un=!lock||unlocked(idx);
+      return `<button class="lv${d?' done':''}" data-lv="${l.id}" data-m="${key}"${un?'':' disabled'}><b>${i+1}</b><span>${esc(l.title)}</span><span class="st">${d?stars(d.stars):un?'À faire':'Verrouillé'}</span></button>`}).join('')+`</div></section>`}).join('');
+}
+function dict(){
+  setNav('dict');const seen=new Set();
+  const rows=CHAPTERS.map(c=>{const ls=LEVELS.map((l,i)=>[l,i]).filter(([l])=>l.ch===c.n);
+    return `<section class="chap"><div class="chap-head"><span class="eyebrow">Chapitre ${c.n}</span><h2>${c.prop}</h2></div><div class="dict">`+ls.map(([l,i])=>{const u=unlocked(i)||SAVE.done[l.id];const [p,t,e]=l.learn;
+      return `<article class="${u?'':'lock'}"><h3>${u?`<code>${esc(p)}</code>`:'À découvrir'}</h3>${u?`<p>${esc(t)}</p><div class="ex">${esc(e)}</div>`:`<p>Disponible au chantier « ${esc(l.title)} ».</p>`}</article>`}).join('')+`</div></section>`}).join('');
+  view.innerHTML=`<div class="eyebrow">Toutes les propriétés rencontrées, avec un exemple de chantier</div>`+rows;
+}
+/* --- chantier libre : HTML et CSS modifiables --- */
+const FREE={base:`.chantier{min-height:300px}.batiment,.grue,.panneau{font-size:46px;line-height:1;width:fit-content}`,
+  html:`<div class="chantier">\n  <div class="stock">\n    <div class="item palette">📦</div>\n    <div class="item palette">📦</div>\n    <div class="item palette">📦</div>\n  </div>\n  <div class="camions equipe">\n    <div class="item camion">🚚</div>\n    <div class="item camion">🚛</div>\n    <div class="item pelle">🚜</div>\n  </div>\n  <div class="batiment">🏢</div>\n  <div class="grue">🏗️</div>\n  <div class="panneau">🚧</div>\n</div>`,
+  css:`.chantier {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 12px;\n  position: relative;\n}\n\n.stock {\n  background: #ffc80066;\n}\n\n.grue {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n}\n`};
+const SNIP=[['Camion','<div class="item camion">🚚</div>'],['Pelleteuse','<div class="item pelle">🚜</div>'],['Grue','<div class="grue">🏗️</div>'],['Palette','<div class="item palette">📦</div>'],['Ouvrier','<div class="item ouvrier">👷</div>'],['Bâtiment','<div class="batiment">🏢</div>'],['Barrière','<div class="item barriere">🚧</div>'],['Panneau','<div class="panneau">\n  <h2>Titre</h2>\n  <p>Texte du panneau</p>\n</div>'],['Zone','<div class="zone">\n  \n</div>']];
+function clean(html){
+  const t=document.createElement('template');t.innerHTML=html;
+  t.content.querySelectorAll('script,iframe,object,embed,link,meta,base,form').forEach(e=>e.remove());
+  t.content.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(a=>{const n=a.name.toLowerCase();if(n.startsWith('on')||(/^(href|src|xlink:href|action|formaction)$/.test(n)&&/^\s*javascript:/i.test(a.value)))e.removeAttribute(a.name)}));
+  return t.innerHTML;
+}
+function libre(){
+  setNav('libre');G={level:{mode:'free'},mode:'libre',debug:false};
+  let st={html:FREE.html,css:FREE.css};
+  try{const s=JSON.parse(localStorage.getItem('cssbtp-libre')||'null');if(s&&typeof s.html==='string'&&typeof s.css==='string')st=s}catch(e){}
+  view.innerHTML=`<div class="free"><div class="col"><section class="card"><header>Chantier libre <span class="sp">HTML et CSS modifiables</span></header>
+  <div class="brief"><div class="who"><span class="badge">M</span><p><small>Marcel · Chef de chantier</small>Terrain libre. Modifiez le CSS, mais aussi la structure : ajoutez, supprimez ou déplacez des éléments dans l’onglet HTML. Votre chantier est enregistré dans ce navigateur.</p></div></div>
+  <div class="tabs" role="tablist"><button class="tab" id="tabh" role="tab" aria-selected="true">HTML</button><button class="tab" id="tabc" role="tab" aria-selected="false">CSS</button></div>
+  <textarea id="html" class="editor" spellcheck="false" aria-label="Éditeur HTML" style="min-height:300px">${esc(st.html)}</textarea>
+  <textarea id="css" class="editor" spellcheck="false" aria-label="Éditeur CSS" style="min-height:300px" hidden>${esc(st.css)}</textarea>
+  <div class="snips" id="snips"><span class="eyebrow">Ajouter à l’HTML</span>${SNIP.map(([n],i)=>`<button class="tog" data-sn="${i}">${n}</button>`).join('')}</div>
+  <div class="actions"><button class="btn ghost sm" id="reset">Réinitialiser le chantier</button></div></section></div>
+  <div class="col"><section class="card"><header>Votre chantier</header><div class="stagebox"><div id="stage" class="stage"></div></div>${tools()}<div class="dbg" id="dbg" hidden></div></section></div></div>`;
+  wireCommon();
+  const ta=$('#html'),tc=$('#css');let to=null,save=null;
+  const draw=()=>mount({html:clean(ta.value),base:FREE.base},tc.value);
+  const persistFree=()=>{clearTimeout(save);save=setTimeout(()=>{try{localStorage.setItem('cssbtp-libre',JSON.stringify({html:ta.value,css:tc.value}))}catch(e){}},400)};
+  draw();
+  ta.addEventListener('input',()=>{clearTimeout(to);to=setTimeout(draw,200);persistFree()});
+  tc.addEventListener('input',()=>{applyCode(tc.value);persistFree()});
+  [ta,tc].forEach(t=>t.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();t.setRangeText('  ',t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}}));
+  ta.addEventListener('click',()=>ta.dataset.t='1');ta.addEventListener('keyup',()=>ta.dataset.t='1');
+  const tab=(h)=>{ta.hidden=!h;tc.hidden=h;$('#tabh').setAttribute('aria-selected',h);$('#tabc').setAttribute('aria-selected',!h);$('#snips').hidden=!h};
+  $('#tabh').onclick=()=>tab(true);$('#tabc').onclick=()=>tab(false);
+  $('#snips').addEventListener('click',e=>{const b=e.target.closest('[data-sn]');if(!b)return;const sn=SNIP[+b.dataset.sn][1];
+    let pos=ta.dataset.t==='1'?ta.selectionStart:-1;if(pos<0){pos=ta.value.lastIndexOf('</div>');if(pos<0)pos=ta.value.length}
+    ta.setRangeText('\n'+sn+'\n',pos,pos,'end');ta.dispatchEvent(new Event('input'))});
+  $('#reset').onclick=()=>{ta.value=FREE.html;tc.value=FREE.css;ta.dataset.t='';draw();persistFree()};
+}
+
+const tools=()=>`<div class="tools"><button class="tog" id="tdbg" aria-pressed="false">Mode débogage</button><button class="tog" id="tbef" aria-pressed="false">Voir l’état initial</button><span class="eyebrow" id="thint"></span></div>`;
+function wireCommon(){
+  $('#tdbg').onclick=e=>{G.debug=!G.debug;e.currentTarget.setAttribute('aria-pressed',G.debug);$('#dbg').hidden=!G.debug;$('#dbg').innerHTML='Cliquez sur un élément du chantier pour afficher ses dimensions, ses marges et son affichage.';$('#thint').textContent=G.debug?'Cliquez un élément':'';if(!G.debug)shadow.querySelectorAll('.inspect').forEach(x=>x.classList.remove('inspect'))};
+  $('#tbef').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);if(G.level.mode==='sel'){shadow.querySelectorAll('.hit').forEach(x=>x.style.visibility='visible')}else userStyle.disabled=on;$('#thint').textContent=on?'État initial (avant votre CSS)':''};
+}
+function openLevel(id,mode){
+  const l=LEVELS.find(x=>x.id===id);clearInterval(timerId);
+  G={level:l,mode,fails:0,hints:0,solSeen:false,done:false,debug:false,left:90};
+  game();if(mode==='timer')startTimer();
+}
+function game(){
+  const l=G.level,c=CHAPTERS[l.ch-1],w=WHO[c.who],ing=WHO.ing,pool=LEVELS.filter(x=>x.ch===l.ch),n=pool.indexOf(l)+1;
+  const first=n===1&&G.mode!=='timer';
+  const editor=l.mode==='sel'?`<div class="selrow"><input id="code" type="text" spellcheck="false" autocomplete="off" placeholder="votre sélecteur" aria-label="Sélecteur CSS"><span>{ outline: dashed jaune; }</span></div>`:`<textarea id="code" class="editor" spellcheck="false" aria-label="Éditeur CSS">${esc(l.start)}</textarea>`;
+  setNav(G.mode==='timer'?'timer':G.mode==='chef'?'chef':'formation');
+  view.innerHTML=`<div class="game${l.ref?' has-model':''}"><div class="col">
+  <section class="card"><header><span>Chantier n°${LEVELS.indexOf(l)+1}</span><span class="sp">Chapitre ${l.ch} · ${esc(c.prop)}</span></header>
+   <div class="brief"><div class="eyebrow">Mission ${n} / ${pool.length}</div><h2>${esc(l.title)}</h2>
+   ${first?`<div class="who" style="margin-bottom:10px"><span class="badge ${w[3]}">${w[2]}</span><p><small>${w[0]} · ${w[1]}</small>${esc(c.intro)}</p></div>`:''}
+   <div class="who"><span class="badge ${w[3]}">${w[2]}</span><p><small>${w[0]} · ${w[1]}</small>${esc(l.brief)}</p></div>
+   <ul class="goals" id="goals"><li style="color:var(--mute)">Les critères de validation s’affichent après chaque essai.</li></ul></div></section>
+  <section class="card"><header>Éditeur CSS <span class="sp">${l.mode==='sel'?'sélecteur':'style.css'}</span></header>${editor}
+   <div class="actions"><button class="btn" id="val">Valider le chantier</button><button class="btn ghost sm" id="hint">Indice</button><button class="btn ghost sm" id="reset">Réinitialiser</button><button class="btn ghost sm" id="sol" hidden>Voir la solution</button></div>
+   <div id="hintbox"></div></section>
+  <details class="learn" open><summary><span class="badge ing" style="width:28px;height:28px;font-size:15px">I</span>${ing[0]} · ${esc(l.learn[0])}</summary><div class="in"><span>${esc(l.learn[1])}</span><code>${esc(l.learn[2])}</code></div></details>
+  </div><div class="col">${l.ref?`<section class="card"><header>Modèle à reproduire</header><div id="model" class="stage"></div></section>`:''}<section class="card"><header><span>Votre chantier</span>${G.mode==='timer'?`<span class="sp timer" id="tm">90 s</span>`:''}</header><div class="stagebox"><div id="stage" class="stage"></div></div>${tools()}<div class="dbg" id="dbg" hidden></div><div id="verdict"></div></section>
+  <button class="btn ghost sm" data-back style="align-self:flex-start">Retour au plan</button></div></div>`;
+  wireCommon();mount(l,l.start);if(l.ref)$('#tdbg').click();
+  const code=$('#code');code.addEventListener('input',()=>applyCode(code.value));
+  code.addEventListener('keydown',e=>{if(e.key==='Tab'&&l.mode!=='sel'){e.preventDefault();const s=code.selectionStart;code.setRangeText('  ',s,code.selectionEnd,'end')}
+    if((e.key==='Enter'&&(e.ctrlKey||e.metaKey))||(e.key==='Enter'&&l.mode==='sel')){e.preventDefault();validate()}});
+  $('#val').onclick=validate;
+  $('#reset').onclick=()=>{code.value=l.start;mount(l,l.start)};
+  $('#hint').onclick=()=>{G.hints++;$('#hintbox').innerHTML=`<div class="hintbox"><span class="badge cmp">P</span><div><b>Pioche : </b>${esc(l.hint)}${l.hintCode?`<pre>${esc(l.hintCode)}</pre>`:''}</div></div>`;SND.tick()};
+  $('#sol').onclick=()=>{G.solSeen=true;const s=(l.mode==='sel'||l.ref)?l.sol:l.sol.replace(/\{/g,' {\n  ').replace(/;\s*(?=[^}\s])/g,';\n  ').replace(/\}/g,'\n}\n').replace(/\n\s*\n/g,'\n');code.value=s.trim();mount(l,code.value)};
+  $('[data-back]').onclick=()=>goPlan();
+}
+function norm(s){return s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,'')}
+function validate(){
+  if(G.done)return;const l=G.level,code=$('#code').value,ctx=makeCtx();let items;
+  if(l.mode==='sel'){const r=selCheck(l,code,ctx);items=r.items;if(r.user){shadow.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));r.user.forEach(e=>e.classList.add(r.want.includes(e)?'good':'bad'))}}
+  else{userStyle.disabled=false;items=l.check(ctx)}
+  $('#goals').innerHTML=items.map(i=>`<li class="${i.ok?'ok':'ko'}">${esc(i.label)}</li>`).join('');
+  const nOk=items.filter(i=>i.ok).length,v=$('#verdict');
+  if(nOk===items.length){
+    G.done=true;clearInterval(timerId);
+    if(G.mode==='timer'){SAVE.bonus=(SAVE.bonus||0)+50;persist();stats();SND.ok();
+      v.className='verdict ok';v.innerHTML=`<div><h3>Chantier livré</h3><div class="stars">+50 XP</div></div><p>Mission réussie avec ${G.left} s d’avance.</p><button class="btn" id="nx">Nouveau défi</button>`;$('#nx').onclick=()=>startTimerMode();return}
+    let st=1;if(!G.solSeen&&G.hints===0&&G.fails<=2){st=2;if(norm(code).length<=norm(l.sol).length*1.8+30)st=3}
+    const bud=Math.max(0,1000-100*G.fails-200*G.hints-(G.solSeen?400:0)),prev=SAVE.done[l.id];
+    const gain=prev?0:100+25*(st-1);
+    if(!prev||st>prev.stars||(st===prev.stars&&bud>prev.budget))SAVE.done[l.id]={stars:Math.max(st,prev?prev.stars:0),budget:Math.max(bud,prev?prev.budget:0)};
+    persist();stats();SND.ok();
+    v.className='verdict ok';v.innerHTML=`<div><h3>Chantier OK</h3><div class="stars">${stars(st)}</div></div><p>Objectif atteint. ${prev?'Meilleur score conservé.':'+'+gain+' XP'} · budget restant ${bud.toLocaleString('fr-FR')} €.</p><button class="btn" id="nx">Chantier suivant</button>`;
+    $('#nx').onclick=nextLevel;
+  }else{
+    G.fails++;const part=nOk>0;part?SND.part():SND.ko();
+    v.className='verdict '+(part?'part':'ko');v.innerHTML=`<div><h3>${part?'Partiellement correct':'Non validé'}</h3></div><p>${part?`${nOk} critère(s) sur ${items.length} respecté(s). Regardez la liste des objectifs.`:'Le résultat ne correspond pas à la consigne. Demandez un indice à Pioche si besoin.'}</p>`;
+    if(G.fails>=3)$('#sol').hidden=false;
+  }
+}
+function nextLevel(){
+  const l=G.level,i=LEVELS.indexOf(l),nx=LEVELS[i+1];
+  if(G.mode==='chef'){if(nx&&nx.ch===FINAL)return openLevel(nx.id,'chef');return goPlan()}
+  if(nx&&nx.ch<FINAL)return openLevel(nx.id,'formation');goPlan();
+}
+function goPlan(){clearInterval(timerId);G&&G.mode==='chef'?plan(CHAPTERS.filter(c=>c.n===FINAL),false,'chef'):plan(CHAPTERS.filter(c=>c.n<FINAL),true,'formation')}
+function startTimerMode(){const pool=LEVELS.filter(l=>l.mode!=='sel'&&!l.ref&&[2,3,4,5].includes(l.ch));openLevel(pool[Math.floor(Math.random()*pool.length)].id,'timer')}
+function startTimer(){
+  G.left=90;const tick=()=>{const e=$('#tm');if(!e||G.done){clearInterval(timerId);return}
+    e.textContent=G.left+' s';e.classList.toggle('low',G.left<=15);
+    if(G.left<=0){clearInterval(timerId);G.done=true;SND.ko();const v=$('#verdict');v.className='verdict ko';v.innerHTML=`<div><h3>Temps écoulé</h3></div><p>Le chantier n’a pas été livré à temps. Tentez un autre défi.</p><button class="btn" id="nx">Nouveau défi</button>`;$('#nx').onclick=startTimerMode;return}
+    G.left--};
+  tick();timerId=setInterval(tick,1000);
+}
+function go(k){
+  clearInterval(timerId);
+  if(k==='formation')plan(CHAPTERS.filter(c=>c.n<FINAL),true,'formation');
+  else if(k==='chef'){G={mode:'chef'};plan(CHAPTERS.filter(c=>c.n===FINAL),false,'chef')}
+  else if(k==='libre')libre();else if(k==='timer')startTimerMode();else if(k==='dict')dict();else home();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const lv=e.target.closest('[data-lv]');if(lv&&!lv.disabled){openLevel(lv.dataset.lv,lv.dataset.m);window.scrollTo(0,0)}
+});
+$('#home').onclick=()=>go('home');
+$('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;persist();stats()};
+stats();home();
+</script>
+
+</body></html>
